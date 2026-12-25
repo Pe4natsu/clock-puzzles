@@ -2,7 +2,7 @@
 
 A browser remake of the **Hands of Time** clock puzzle from the temporal rifts in _Final Fantasy XIII-2_, built with Vue 3, Vite and TypeScript.
 
-**Play:** https://lemillionx.github.io/clock-puzzles/
+**Play:** https://pe4natsu.github.io/clock-puzzles/ - **Source:** https://github.com/Pe4natsu/clock-puzzles
 
 ## Rules
 
@@ -16,7 +16,7 @@ Keyboard: `Tab` + `Enter` to pick, `?` rules; each mode lists its other keys at 
 
 ## Game modes
 
-The home page offers three modes. Each one has its own URL, and progress is saved in the browser, so a session resumes after a reload or a later visit.
+The home page offers three modes and a tutorial. Each one has its own URL, and progress is saved in the browser, so a session resumes after a reload or a later visit.
 
 | Mode            | URL                      | Rules                                                                                                                                                                                                                                                                                                    |
 | --------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,7 +26,7 @@ The home page offers three modes. Each one has its own URL, and progress is save
 
 `#/daily`, `#/streak` and `#/casual` open the saved session, or start a new one.
 
-`#/tutorial` (the fourth mode card on the home page) walks through the rules on a small guided clock: it explains each move, counting the settings each hand travels, then lets the player finish alone.
+`#/tutorial` (the fourth card on the home page) teaches the rules on a small guided clock: only the glowing crystal can be picked, explanation steps count the settings each hand travels (empty ones included), then the player finishes alone. The steps are defined in `src/utils/tutorial.ts`.
 
 ## How puzzles are generated
 
@@ -56,21 +56,23 @@ src/
 ├── utils/modes.ts             # mode rules and seeded puzzles (daily, streak, casual)
 ├── utils/progress.ts, storage.ts  # saved sessions, validated on load
 ├── utils/shatter.ts, finale.ts  # daily finale: glass shards and timings
+├── utils/tutorial.ts          # tutorial puzzle and step script
 ├── dev/                       # dev-server-only pages (finale preview)
 ├── router/index.ts            # hash routes, one per mode
 ├── composables/useClockGame.ts   # reactive game state for one puzzle
 ├── composables/useCountdown.ts   # streak timer, paused while hidden
 ├── composables/useI18n.ts       # current language, shared app-wide
 ├── content/locales/             # one file of UI strings per language
-├── styles/                   # design tokens + base styles
+├── styles/                   # design tokens (palette, flat icon tiles) + base styles
 └── components/
     ├── atoms/        BaseButton, IconButton, HudPill, KeyCap, GameIcon, SparkleStar, OrnateFrame,
-    |                 RiftBackdrop, OrbitCanvas, ClockDefs, ClockNode, ClockGem, ClockHand, DialFace, StableText
+    |                 RiftBackdrop, OrbitCanvas, ClockDefs, ClockNode, ClockGem, ClockHand, DialFace, StableText,
+    |                 CountMarks
     ├── molecules/    LocationTitle, SizeStepper, LanguageSwitch, ActionDock, KeyLegend, PromptBanner, RulesDialog,
     |                 ModeCard, ProgressPips, CountdownPill
     ├── organisms/    HudTopBar, ClockBoard, HudBottomBar, RiftFinale
     ├── templates/    GameLayout, GameScreen (shared screen of every mode)
-    └── pages/        HomePage, CasualPage, DailyPage, StreakPage
+    └── pages/        HomePage, CasualPage, DailyPage, StreakPage, TutorialPage
 ```
 
 ## Translations
@@ -93,7 +95,7 @@ Each push to `main` runs [.github/workflows/deploy.yml](.github/workflows/deploy
 
 One-time setup: in the repository, go to **Settings > Pages > Build and deployment > Source** and choose **GitHub Actions**.
 
-If you rename the repository, update `base` in [vite.config.ts](vite.config.ts) to match.
+The site is served at `https://<account>.github.io/<repository>/`, here https://pe4natsu.github.io/clock-puzzles/. If you rename the repository, update `base` in [vite.config.ts](vite.config.ts) to match; renaming the account needs no code change.
 
 ---
 
