@@ -1,15 +1,9 @@
 <script setup lang="ts">
-withDefaults(
-  defineProps<{
-    variant?: 'primary' | 'secondary' | 'ghost'
-    type?: 'button' | 'submit' | 'reset'
-  }>(),
-  { variant: 'secondary', type: 'button' },
-)
+withDefaults(defineProps<{ type?: 'button' | 'submit' | 'reset' }>(), { type: 'button' })
 </script>
 
 <template>
-  <button :type="type" class="base-button" :class="`base-button--${variant}`">
+  <button :type="type" class="base-button">
     <slot />
   </button>
 </template>
@@ -20,43 +14,29 @@ withDefaults(
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 2.5rem;
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-sm);
-  font: 600 0.9rem/1 var(--font-body);
-  letter-spacing: 0.04em;
-  color: var(--color-text);
-  background: var(--color-surface-strong);
+  min-height: 50px;
+  padding: 6px 34px;
+  border: 1.5px solid var(--hud-line);
+  border-radius: 999px;
+  background: var(--hud-fill);
+  box-shadow:
+    inset 0 0 0 3px rgba(6, 3, 22, 0.6),
+    inset 0 0 0 4px rgba(255, 255, 255, 0.08);
+  font: 700 1.1rem/1 var(--font-body);
+  color: var(--text);
   cursor: pointer;
   transition:
-    background 0.2s var(--ease-out),
-    border-color 0.2s var(--ease-out),
-    box-shadow 0.2s var(--ease-out),
-    transform 0.1s;
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
 }
 
-.base-button:hover:not(:disabled) {
-  border-color: var(--color-accent);
-  box-shadow: var(--shadow-glow);
-}
-
-.base-button:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.base-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.base-button--primary {
-  color: var(--color-bg-deep);
-  background: linear-gradient(180deg, #8ff0ff, var(--color-accent));
-  border-color: transparent;
-}
-
-.base-button--ghost {
-  background: transparent;
+.base-button:hover {
+  border-color: var(--gold);
+  color: var(--gold-light);
+  box-shadow:
+    inset 0 0 0 3px rgba(6, 3, 22, 0.6),
+    inset 0 0 0 4px rgba(230, 196, 119, 0.25),
+    0 0 18px rgba(230, 196, 119, 0.3);
 }
 </style>

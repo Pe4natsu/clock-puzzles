@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import ClockDefs from '@/components/atoms/ClockDefs.vue'
 import ClockHand from '@/components/atoms/ClockHand.vue'
 import ClockNode, { type ClockNodeState } from '@/components/atoms/ClockNode.vue'
+import CountMarks from '@/components/atoms/CountMarks.vue'
 import DialFace from '@/components/atoms/DialFace.vue'
 import type { GameStatus } from '@/composables/useClockGame'
+import { useI18n } from '@/composables/useI18n'
+import { sparklePath } from '@/utils/shapes'
 
 const props = defineProps<{
   values: readonly number[]
@@ -14,28 +18,28 @@ const props = defineProps<{
   handTargets: readonly number[]
   hint: number | null
   status: GameStatus
+  /** Settings counted one by one (tutorial), in counting order. */
+  marks?: readonly number[]
 }>()
 
 const emit = defineEmits<{ select: [slot: number] }>()
 
-/** Radius of the ring the numbers sit on (viewBox is -100..100). */
-const RING = 66
+const { t } = useI18n()
+
+/** Radius of the ring the crystals sit on (viewBox is -100..100). */
+const RING = 64
+const HUB_STAR = sparklePath(5)
+const WIN_STAR = sparklePath(7.5)
 
 const count = computed(() => props.values.length)
+const cleared = computed(() => props.consumed.filter(Boolean).length)
 const angleOf = (slot: number) => (slot / count.value) * 360
 
-const nodeRadius = computed(() => Math.min(13, ((2 * Math.PI * RING) / count.value) * 0.36))
+const nodeRadius = computed(() => Math.min(12.5, ((2 * Math.PI * RING) / count.value) * 0.3))
 
 function stateOf(slot: number): ClockNodeState {
   if (props.consumed[slot]) return slot === props.current ? 'current' : 'consumed'
   return props.moves.includes(slot) ? 'available' : 'blocked'
-}
-
-const STATE_LABELS: Record<ClockNodeState, string> = {
-  available: 'available',
-  blocked: 'not reachable now',
-  consumed: 'used',
-  current: 'current position',
 }
 
 const nodes = computed(() =>
@@ -49,8 +53,8 @@ const nodes = computed(() =>
       x: RING * Math.sin(a),
       y: -RING * Math.cos(a),
       label: [
-        `Position ${slot + 1}, number ${value}, ${STATE_LABELS[state]}`,
-        slot === props.hint ? 'suggested next move' : '',
+        t.value.board.node(slot + 1, value, t.value.board.states[state]),
+        slot === props.hint ? t.value.board.suggested : '',
       ]
         .filter(Boolean)
         .join(', '),
@@ -58,28 +62,30 @@ const nodes = computed(() =>
   }),
 )
 
-const handLength = computed(() => RING - nodeRadius.value - 3)
+const handLength = computed(() => RING - nodeRadius.value * 1.35 - 2)
 
-/** Hand 0 points clockwise, hand 1 counter-clockwise (they overlap when v = N/2). */
+/** One hand points clockwise, the other counter-clockwise (they overlap when v = N/2). */
 const hands = computed(() => {
+  // Solved: both hands rest at 12 o'clock.
+  if (props.status === 'won') {
+    return ['cw', 'ccw'].map((key) => ({ key, isVisible: true, angle: 0, isBlocked: false }))
+  }
   const [cw, ccw] = props.handTargets
   const isVisible = cw !== undefined
-  const second = ccw ?? cw
   return [
-    { key: 'cw', tone: 'primary' as const, slot: cw, isVisible },
-    { key: 'ccw', tone: 'secondary' as const, slot: second, isVisible },
+    { key: 'cw', slot: cw },
+    { key: 'ccw', slot: ccw ?? cw },
   ].map((h) => ({
-    ...h,
+    key: h.key,
+    isVisible,
     angle: h.slot === undefined ? 0 : angleOf(h.slot),
     isBlocked: h.slot !== undefined && props.consumed[h.slot] === true,
   }))
 })
 
-const hubText = computed(() => {
-  if (props.status === 'won') return '\u2713'
-  if (props.status === 'lost') return '\u2715'
-  return `${props.consumed.filter(Boolean).length}/${count.value}`
-})
+const boardLabel = computed(() =>
+  t.value.board.face(count.value, cleared.value, t.value.board.statuses[props.status]),
+)
 </script>
 
 <template>
@@ -88,33 +94,35 @@ const hubText = computed(() => {
     :class="`clock-board--${status}`"
     viewBox="-100 -100 200 200"
     role="group"
-    :aria-label="`Clock face with ${count} numbers`"
+    :aria-label="boardLabel"
   >
-    <defs>
-      <radialGradient id="dial-gradient" cx="50%" cy="40%" r="60%">
-        <stop offset="0%" stop-color="#16305f" />
-        <stop offset="70%" stop-color="#0b1838" />
-        <stop offset="100%" stop-color="#060d22" />
-      </radialGradient>
-    </defs>
-
+    <ClockDefs />
     <DialFace :radius="RING" :ticks="count" />
 
     <ClockHand
       v-for="hand in hands"
       :key="hand.key"
-      :tone="hand.tone"
       :angle="hand.angle"
       :length="handLength"
       :is-visible="hand.isVisible"
       :is-blocked="hand.isBlocked"
+      :is-counter-clockwise="hand.key === 'ccw'"
     />
 
     <g class="clock-board__hub" aria-hidden="true">
-      <circle r="14" class="clock-board__hub-plate" />
-      <text class="clock-board__hub-text" text-anchor="middle" dominant-baseline="central">
-        {{ hubText }}
-      </text>
+      <circle r="9" class="clock-board__hub-boss" />
+      <circle r="6.4" class="clock-board__hub-well" />
+      <path
+        v-if="status === 'won'"
+        :d="WIN_STAR"
+        class="clock-board__hub-star clock-board__hub-star--won"
+      />
+      <path
+        v-else-if="status === 'lost'"
+        class="clock-board__hub-cross"
+        d="M-3 -3 L3 3 M3 -3 L-3 3"
+      />
+      <path v-else :d="HUB_STAR" class="clock-board__hub-star" />
     </g>
 
     <ClockNode
@@ -129,6 +137,15 @@ const hubText = computed(() => {
       :label="node.label"
       @select="emit('select', node.slot)"
     />
+
+    <CountMarks
+      v-if="marks?.length"
+      :key="marks.join('-')"
+      :slots="marks"
+      :count="count"
+      :ring="RING"
+      :radius="nodeRadius"
+    />
   </svg>
 </template>
 
@@ -137,47 +154,40 @@ const hubText = computed(() => {
   display: block;
   width: 100%;
   height: auto;
-  max-width: 560px;
-  margin: 0 auto;
   overflow: visible;
-  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55));
 }
 
-.clock-board :deep(.dial-face__rim) {
-  transition: stroke 0.4s var(--ease-out);
+.clock-board--won :deep(.dial-face__state) {
+  stroke: rgba(126, 234, 255, 0.6);
 }
 
-.clock-board--won :deep(.dial-face__rim) {
-  stroke: var(--color-success);
-  stroke-width: 2;
+.clock-board--lost :deep(.dial-face__state) {
+  stroke: rgba(255, 107, 132, 0.55);
 }
 
-.clock-board--lost :deep(.dial-face__rim) {
-  stroke: var(--color-danger);
-  stroke-width: 2;
+.clock-board__hub-boss {
+  fill: url(#hub-gold);
+  stroke: #5e4318;
+  stroke-width: 0.5;
 }
 
-.clock-board__hub-plate {
-  fill: #0d1d3d;
-  stroke: var(--color-gold);
-  stroke-width: 1.2;
+.clock-board__hub-well {
+  fill: #160d48;
+  stroke: rgba(94, 67, 24, 0.7);
+  stroke-width: 0.5;
 }
 
-.clock-board__hub-text {
-  font-family: var(--font-display);
-  font-size: 8px;
-  font-weight: 700;
-  fill: var(--color-gold);
-  font-variant-numeric: tabular-nums;
+.clock-board__hub-star {
+  fill: var(--gold-light);
 }
 
-.clock-board--won .clock-board__hub-text {
-  fill: var(--color-success);
-  font-size: 13px;
+.clock-board__hub-star--won {
+  fill: var(--crystal);
 }
 
-.clock-board--lost .clock-board__hub-text {
-  fill: var(--color-danger);
-  font-size: 12px;
+.clock-board__hub-cross {
+  stroke: var(--crimson);
+  stroke-width: 1.6;
+  stroke-linecap: round;
 }
 </style>

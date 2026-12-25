@@ -1,26 +1,19 @@
-import { computed, ref, shallowRef } from 'vue'
+import { computed, type MaybeRefOrGetter, ref, toValue } from 'vue'
 
-import {
-  findSolution,
-  generatePuzzle,
-  jumpTargets,
-  legalMoves,
-  type Puzzle,
-  type Random,
-} from '@/utils/puzzle'
+import { findSolution, jumpTargets, legalMoves, type Puzzle } from '@/utils/puzzle'
 
 export type GameStatus = 'ready' | 'playing' | 'won' | 'lost'
 
-/** Reactive game state for one clock puzzle session. */
-export function useClockGame(initialSize = 7, random: Random = Math.random) {
-  const size = ref(initialSize)
-  const puzzle = shallowRef<Puzzle>(generatePuzzle(initialSize, random))
+/**
+ * Reactive play state for one clock puzzle. The puzzle comes from the caller (a mode page);
+ * when the caller switches puzzles it also calls `reset` or `load`.
+ */
+export function useClockGame(puzzle: MaybeRefOrGetter<Puzzle>) {
   /** Slots consumed so far, in selection order. */
   const path = ref<number[]>([])
   const hint = ref<number | null>(null)
-  const hintMessage = ref<string | null>(null)
 
-  const values = computed(() => puzzle.value.values)
+  const values = computed(() => toValue(puzzle).values)
   const total = computed(() => values.value.length)
   const consumed = computed(() => {
     const flags = values.value.map(() => false)
@@ -40,50 +33,39 @@ export function useClockGame(initialSize = 7, random: Random = Math.random) {
     return moves.value.length === 0 ? 'lost' : 'playing'
   })
 
-  function clearHint() {
-    hint.value = null
-    hintMessage.value = null
-  }
-
   function select(slot: number): boolean {
     if (!moves.value.includes(slot)) return false
     path.value = [...path.value, slot]
-    clearHint()
+    hint.value = null
     return true
   }
 
   function undo() {
     if (path.value.length === 0) return
     path.value = path.value.slice(0, -1)
-    clearHint()
+    hint.value = null
   }
 
   function reset() {
     path.value = []
-    clearHint()
+    hint.value = null
   }
 
-  function newPuzzle(nextSize = size.value) {
-    size.value = nextSize
-    puzzle.value = generatePuzzle(nextSize, random)
+  /** Replays a saved path, stopping at the first move that is not legal for this puzzle. */
+  function load(saved: readonly number[]) {
     reset()
+    for (const slot of saved) {
+      if (!select(slot)) break
+    }
   }
 
   /** Highlights the next slot of a winning line from the current position. */
   function showHint() {
     if (status.value === 'won') return
-    const rest = findSolution(values.value, consumed.value, current.value)
-    if (rest && rest.length > 0) {
-      hint.value = rest[0]!
-      hintMessage.value = null
-    } else {
-      hint.value = null
-      hintMessage.value = 'No way to finish from here. Undo a few steps.'
-    }
+    hint.value = findSolution(values.value, consumed.value, current.value)?.[0] ?? null
   }
 
   return {
-    size,
     values,
     total,
     path,
@@ -93,11 +75,12 @@ export function useClockGame(initialSize = 7, random: Random = Math.random) {
     handTargets,
     status,
     hint,
-    hintMessage,
     select,
     undo,
     reset,
-    newPuzzle,
+    load,
     showHint,
   }
 }
+
+export type ClockGame = ReturnType<typeof useClockGame>
