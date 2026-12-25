@@ -39,6 +39,7 @@ export interface EndlessSave {
   level: number
   index: number
   path: number[]
+  hints: number
 }
 
 type Fields = Record<string, unknown>
@@ -124,7 +125,8 @@ export function loadEndless(): EndlessSave | null {
   if (!isRecord(v) || !isSeedText(v.seed) || !isInt(v.level) || v.level < 1) return null
   if (!isInt(v.index) || v.index < 0 || v.index >= ENDLESS_PUZZLES_PER_LEVEL) return null
   if (!isPath(v.path)) return null
-  return { seed: v.seed, level: v.level, index: v.index, path: v.path }
+  const hints = isInt(v.hints) && v.hints > 0 ? v.hints : 0
+  return { seed: v.seed, level: v.level, index: v.index, path: v.path, hints }
 }
 
 export function saveEndless(save: EndlessSave): void {

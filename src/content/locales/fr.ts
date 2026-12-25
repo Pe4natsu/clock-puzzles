@@ -34,7 +34,7 @@ export const fr: Messages = {
     endless: {
       name: 'Sans fin',
       description:
-        'Sept énigmes par niveau, chaque niveau un peu plus dur. Annulation permise, sans indice.',
+        'Sept énigmes par niveau, chaque niveau un peu plus dur. Annulation permise, un indice toutes les 5 énigmes scellées.',
     },
   },
   home: {
@@ -70,7 +70,10 @@ export const fr: Messages = {
     level: (level) => `Niveau ${level}`,
     pip: (index, size, isSolved) =>
       `Énigme ${index}, ${size} cristaux${isSolved ? ', scellée' : ''}`,
-    cleared: (level) => `Niveau ${level} terminé\u00a0!`,
+    hints: (count) => `Indice (${count})`,
+    won: (isHintGained) => `Faille scellée\u00a0!${isHintGained ? ' +1 indice' : ''}`,
+    cleared: (level, isHintGained) =>
+      `Niveau ${level} terminé\u00a0!${isHintGained ? ' +1 indice' : ''}`,
     stuck: 'Impasse. Annulez ou recommencez',
   },
   size: {

@@ -33,7 +33,8 @@ export const en = {
     },
     endless: {
       name: 'Endless',
-      description: 'Seven puzzles per level, each level a little harder. Undo allowed, no hint.',
+      description:
+        'Seven puzzles per level, each level a little harder. Undo allowed; every 5 puzzles sealed earn a hint.',
     },
   },
   home: {
@@ -68,7 +69,10 @@ export const en = {
     level: (level: number) => `Level ${level}`,
     pip: (index: number, size: number, isSolved: boolean) =>
       `Puzzle ${index}, ${size} crystals${isSolved ? ', sealed' : ''}`,
-    cleared: (level: number) => `Level ${level} cleared!`,
+    hints: (count: number) => `Hint (${count})`,
+    won: (isHintGained: boolean) => `Rift sealed!${isHintGained ? ' +1 hint' : ''}`,
+    cleared: (level: number, isHintGained: boolean) =>
+      `Level ${level} cleared!${isHintGained ? ' +1 hint' : ''}`,
     stuck: 'Dead end. Undo or reset',
   },
   size: {

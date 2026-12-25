@@ -189,10 +189,10 @@ describe('StreakPage', () => {
 })
 
 describe('EndlessPage', () => {
-  const save = (index: number) =>
+  const save = (index: number, level = 1, hints = 0) =>
     localStorage.setItem(
       'clock-puzzles:endless',
-      JSON.stringify({ seed: 'abc123', level: 1, index, path: [] }),
+      JSON.stringify({ seed: 'abc123', level, index, path: [], hints }),
     )
 
   it('allows undo but no hint, and moves to the next puzzle of the level', async () => {
@@ -201,9 +201,10 @@ describe('EndlessPage', () => {
     await renderRoute('/endless')
 
     expect(await screen.findByRole('button', { name: 'Undo' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Hint' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hint (0)' })).toBeDisabled()
     expect(boardNumbers()).toEqual(endlessPuzzle('abc123', 1, 0).values)
     await solve(endlessPuzzle('abc123', 1, 0))
+    expect(await screen.findByText('Rift sealed!')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Next' }))
 
     expect(boardNumbers()).toEqual(endlessPuzzle('abc123', 1, 1).values)
@@ -220,5 +221,19 @@ describe('EndlessPage', () => {
 
     expect(await screen.findByText('Level 2')).toBeInTheDocument()
     expect(boardNumbers()).toEqual(endlessPuzzle('abc123', 2, 0).values)
+  })
+
+  it('earns a hint every fifth puzzle sealed and spends it on use', async () => {
+    const user = userEvent.setup()
+    save(4)
+    await renderRoute('/endless')
+
+    await solve(endlessPuzzle('abc123', 1, 4))
+    expect(await screen.findByText('Rift sealed! +1 hint')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(screen.getByRole('button', { name: 'Hint (1)' }))
+
+    expect(screen.getByRole('button', { name: 'Hint (0)' })).toBeDisabled()
+    expect(JSON.parse(localStorage.getItem('clock-puzzles:endless') ?? '{}').hints).toBe(0)
   })
 })

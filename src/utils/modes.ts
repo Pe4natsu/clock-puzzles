@@ -79,6 +79,8 @@ export function streakPuzzle(seed: string, level: number, reroll: number): Puzzl
 }
 
 export const ENDLESS_PUZZLES_PER_LEVEL = 7
+/** Every this many endless puzzles sealed earns a hint. */
+export const ENDLESS_PUZZLES_PER_HINT = 5
 /** The average endless size covers about 63% of the way from 5 to 13 crystals in this many levels. */
 const ENDLESS_RAMP_LEVELS = 20
 const ENDLESS_SIZE_SPREAD = 1.5
