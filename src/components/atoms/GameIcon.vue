@@ -12,6 +12,7 @@ export type GameIconName =
   | 'next'
   | 'calendar'
   | 'flame'
+  | 'infinity'
   | 'check'
   | 'minus'
   | 'plus'
@@ -96,6 +97,16 @@ const SPARKLE_SMALL = sparklePath(3.6)
         d="M12 22.2a3.2 3.2 0 0 1-3.2-3.2c0-2.1 3.2-4.4 3.2-4.4s3.2 2.3 3.2 4.4a3.2 3.2 0 0 1-3.2 3.2z"
       />
     </template>
+    <template v-else-if="name === 'infinity'">
+      <path
+        class="game-icon__line"
+        d="M12 12C10 9.4 8.4 8 6.5 8a4 4 0 0 0 0 8c1.9 0 3.5-1.4 5.5-4"
+      />
+      <path
+        class="game-icon__line game-icon__line--accent"
+        d="M12 12c2 2.6 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.4-5.5 4"
+      />
+    </template>
     <path
       v-else-if="name === 'check'"
       d="M5 12.5l4.5 4.5L19 7.5"
@@ -126,6 +137,18 @@ const SPARKLE_SMALL = sparklePath(3.6)
 
 .game-icon__accent {
   fill: var(--game-icon-accent, currentColor);
+  opacity: var(--game-icon-accent-opacity, 0.5);
+}
+
+.game-icon__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.game-icon__line--accent {
+  stroke: var(--game-icon-accent, currentColor);
   opacity: var(--game-icon-accent-opacity, 0.5);
 }
 </style>

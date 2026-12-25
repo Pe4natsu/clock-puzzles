@@ -31,13 +31,20 @@ export const en = {
       name: 'Casual',
       description: 'Any clock size, at your own pace, with hints and undo.',
     },
+    endless: {
+      name: 'Endless',
+      description: 'Seven puzzles per level, each level a little harder. Undo allowed, no hint.',
+    },
   },
   home: {
     tagline: 'Choose your trial',
     daily: (solved: number, total: number) => `${solved}/${total} sealed today`,
-    streakBest: (best: number) => (best > 0 ? `Best run: ${best} crystals` : 'No run yet'),
+    streakBest: (size: number, time: string | null) =>
+      size > 0 ? `Best run: ${size} crystals${time ? ` in ${time}` : ''}` : 'No run yet',
     streakRun: (size: number) => `Run in progress: ${size} crystals`,
     casual: (size: number) => `Last clock: ${size} crystals`,
+    endless: (level: number, solved: number, total: number) =>
+      `Level ${level}: ${solved}/${total} sealed`,
   },
   daily: {
     progress: 'Daily puzzles',
@@ -52,7 +59,17 @@ export const en = {
     pip: (size: number, isCleared: boolean) => `${size} crystals${isCleared ? ', cleared' : ''}`,
     stuck: 'Dead end. Reset for a new puzzle',
     timeUp: (size: number) => `Time is up at ${size} crystals!`,
-    complete: 'Streak complete!',
+    complete: (time: string) => `Streak complete in ${time}!`,
+    best: (size: number, time: string | null, isNew: boolean) =>
+      `${isNew ? 'New best' : 'Best run'}: ${size} crystals${time ? ` in ${time}` : ''}`,
+  },
+  endless: {
+    progress: 'Level progress',
+    level: (level: number) => `Level ${level}`,
+    pip: (index: number, size: number, isSolved: boolean) =>
+      `Puzzle ${index}, ${size} crystals${isSolved ? ', sealed' : ''}`,
+    cleared: (level: number) => `Level ${level} cleared!`,
+    stuck: 'Dead end. Undo or reset',
   },
   size: {
     group: 'Clock size',

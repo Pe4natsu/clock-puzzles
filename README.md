@@ -16,13 +16,14 @@ Keyboard: `Tab` + `Enter` to pick, `?` rules; each mode lists its other keys at 
 
 ## Game modes
 
-The home page offers three modes and a tutorial. Each one has its own URL, and progress is saved in the browser, so a session resumes after a reload or a later visit.
+The home page offers four modes and a tutorial. Each one has its own URL, and progress is saved in the browser, so a session resumes after a reload or a later visit.
 
-| Mode            | URL                      | Rules                                                                                                                                                                                                                                                                                                    |
-| --------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Daily Challenge | `#/daily/YYYY-MM-DD`     | Five puzzles, 5 to 9 crystals, built from the date: the same for everyone on a given day (local calendar day). No hint, no undo; Reset restarts the same puzzle as often as needed. Sealing the fifth puzzle plays the finale: a big banner, the screen shatters, then a fade to white back to the menu. |
-| Streak          | `#/streak/<seed>`        | One puzzle per size from 5 to 13 crystals, each with a countdown (10 s per crystal). No hint, no undo; Reset deals a new puzzle of the same size while the clock keeps running. The run ends when time is up. The timer pauses when the tab is hidden or the page is left.                               |
-| Casual          | `#/casual/<size>/<seed>` | Any size, with hints, undo and reset. A puzzle URL can be shared to play the same clock.                                                                                                                                                                                                                 |
+| Mode            | URL                      | Rules                                                                                                                                                                                                                                                                                                                                                          |
+| --------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Daily Challenge | `#/daily/YYYY-MM-DD`     | Five puzzles, 5 to 9 crystals, built from the date: the same for everyone on a given day (local calendar day). No hint, no undo; Reset restarts the same puzzle as often as needed. Sealing the fifth puzzle plays the finale: a big banner, the screen shatters, then a fade to white back to the menu.                                                       |
+| Streak          | `#/streak/<seed>`        | One puzzle per size from 5 to 13 crystals, each with a countdown (10 s per crystal). No hint, no undo; Reset deals a new puzzle of the same size while the clock keeps running. The run ends when time is up. The best run (largest size, then fastest total time) is kept and shown on the menu. The timer pauses when the tab is hidden or the page is left. |
+| Casual          | `#/casual/<size>/<seed>` | Any size, with hints, undo and reset. A puzzle URL can be shared to play the same clock.                                                                                                                                                                                                                                                                       |
+| Endless         | `#/endless`              | Levels of seven puzzles with a random number of crystals, smallest first. The average size eases from 5 toward 13 crystals over the levels, and early puzzles have more solutions, so it starts easy and never ends. Undo and reset, no hint. Progress is saved.                                                                                               |
 
 `#/daily`, `#/streak` and `#/casual` open the saved session, or start a new one.
 
@@ -50,29 +51,29 @@ While `npm run dev` runs, `#/dev/daily-complete` replays the end of a daily chal
 
 ```
 src/
-├── utils/puzzle.ts           # pure rules: moves, generator, solver (unit tested)
-├── utils/shapes.ts, backdrop.ts, handShape.ts  # SVG geometry: sparkles, crystals, hands, backdrop
-├── utils/threeBody.ts         # periodic three-body orbits behind the clock
-├── utils/modes.ts             # mode rules and seeded puzzles (daily, streak, casual)
-├── utils/progress.ts, storage.ts  # saved sessions, validated on load
-├── utils/shatter.ts, finale.ts  # daily finale: glass shards and timings
-├── utils/tutorial.ts          # tutorial puzzle and step script
-├── dev/                       # dev-server-only pages (finale preview)
-├── router/index.ts            # hash routes, one per mode
-├── composables/useClockGame.ts   # reactive game state for one puzzle
-├── composables/useCountdown.ts   # streak timer, paused while hidden
-├── composables/useI18n.ts       # current language, shared app-wide
-├── content/locales/             # one file of UI strings per language
-├── styles/                   # design tokens (palette, flat icon tiles) + base styles
-└── components/
-    ├── atoms/        BaseButton, IconButton, HudPill, KeyCap, GameIcon, SparkleStar, OrnateFrame,
+â”œâ”€â”€ utils/puzzle.ts           # pure rules: moves, generator, solver (unit tested)
+â”œâ”€â”€ utils/shapes.ts, backdrop.ts, handShape.ts  # SVG geometry: sparkles, crystals, hands, backdrop
+â”œâ”€â”€ utils/threeBody.ts         # periodic three-body orbits behind the clock
+â”œâ”€â”€ utils/modes.ts             # mode rules and seeded puzzles (daily, streak, casual)
+â”œâ”€â”€ utils/progress.ts, storage.ts  # saved sessions, validated on load
+â”œâ”€â”€ utils/shatter.ts, finale.ts  # daily finale: glass shards and timings
+â”œâ”€â”€ utils/tutorial.ts          # tutorial puzzle and step script
+â”œâ”€â”€ dev/                       # dev-server-only pages (finale preview)
+â”œâ”€â”€ router/index.ts            # hash routes, one per mode
+â”œâ”€â”€ composables/useClockGame.ts   # reactive game state for one puzzle
+â”œâ”€â”€ composables/useCountdown.ts   # streak timer, paused while hidden
+â”œâ”€â”€ composables/useI18n.ts       # current language, shared app-wide
+â”œâ”€â”€ content/locales/             # one file of UI strings per language
+â”œâ”€â”€ styles/                   # design tokens (palette, flat icon tiles) + base styles
+â””â”€â”€ components/
+    â”œâ”€â”€ atoms/        BaseButton, IconButton, HudPill, KeyCap, GameIcon, SparkleStar, OrnateFrame,
     |                 RiftBackdrop, OrbitCanvas, ClockDefs, ClockNode, ClockGem, ClockHand, DialFace, StableText,
     |                 CountMarks
-    ├── molecules/    LocationTitle, SizeStepper, LanguageSwitch, ActionDock, KeyLegend, PromptBanner, RulesDialog,
+    â”œâ”€â”€ molecules/    LocationTitle, SizeStepper, LanguageSwitch, ActionDock, KeyLegend, PromptBanner, RulesDialog,
     |                 ModeCard, ProgressPips, CountdownPill
-    ├── organisms/    HudTopBar, ClockBoard, HudBottomBar, RiftFinale
-    ├── templates/    GameLayout, GameScreen (shared screen of every mode)
-    └── pages/        HomePage, CasualPage, DailyPage, StreakPage, TutorialPage
+    â”œâ”€â”€ organisms/    HudTopBar, ClockBoard, HudBottomBar, RiftFinale
+    â”œâ”€â”€ templates/    GameLayout, GameScreen (shared screen of every mode)
+    â””â”€â”€ pages/        HomePage, CasualPage, DailyPage, StreakPage, EndlessPage, TutorialPage
 ```
 
 ## Translations

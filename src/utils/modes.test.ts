@@ -4,6 +4,9 @@ import {
   DAILY_SIZES,
   dailyPuzzle,
   dateKey,
+  endlessPuzzle,
+  endlessSizes,
+  formatClock,
   isDateKey,
   isSeed,
   randomSeed,
@@ -32,6 +35,24 @@ describe('modes', () => {
     expect(first).toHaveLength(13)
     expect(streakPuzzle('abc123', 8, 0).values).toEqual(first)
     expect(streakPuzzle('abc123', 8, 1).values).not.toEqual(first)
+  })
+
+  it('eases endless levels from 5 crystals toward 13, smallest first', () => {
+    const average = (level: number) => endlessSizes('abc123', level).reduce((a, b) => a + b) / 7
+    const first = endlessSizes('abc123', 1)
+
+    expect(first).toHaveLength(7)
+    expect(first.every((size) => size === 5 || size === 6)).toBe(true)
+    expect(first).toEqual([...first].sort((a, b) => a - b))
+    expect(average(10)).toBeGreaterThan(average(1))
+    expect(average(60)).toBeGreaterThan(average(10))
+    expect(endlessSizes('abc123', 1000).every((size) => size >= 12 && size <= 13)).toBe(true)
+    expect(endlessPuzzle('abc123', 3, 2).values).toHaveLength(endlessSizes('abc123', 3)[2]!)
+  })
+
+  it('formats times as minutes and seconds', () => {
+    expect(formatClock(83_000)).toBe('1:23')
+    expect(formatClock(400)).toBe('0:01')
   })
 
   it('makes URL-safe seeds', () => {

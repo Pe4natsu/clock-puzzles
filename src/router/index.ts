@@ -64,6 +64,11 @@ export function createAppRouter(history: RouterHistory = createWebHashHistory())
         props: true,
       },
       {
+        path: '/endless',
+        name: 'endless',
+        component: () => import('@/components/pages/EndlessPage.vue'),
+      },
+      {
         path: '/tutorial',
         name: 'tutorial',
         component: () => import('@/components/pages/TutorialPage.vue'),

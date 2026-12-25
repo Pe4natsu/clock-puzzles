@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import GameIcon from '@/components/atoms/GameIcon.vue'
 import HudPill from '@/components/atoms/HudPill.vue'
 import { useI18n } from '@/composables/useI18n'
+import { formatClock } from '@/utils/modes'
 
 const props = defineProps<{ remainingMs: number }>()
 
@@ -12,9 +13,7 @@ const URGENT_SECONDS = 10
 const { t } = useI18n()
 
 const seconds = computed(() => Math.ceil(props.remainingMs / 1000))
-const clock = computed(
-  () => `${Math.floor(seconds.value / 60)}:${String(seconds.value % 60).padStart(2, '0')}`,
-)
+const clock = computed(() => formatClock(props.remainingMs))
 </script>
 
 <template>

@@ -77,3 +77,38 @@ export function streakPuzzle(seed: string, level: number, reroll: number): Puzzl
   const size = STREAK_SIZES[level] ?? MIN_SIZE
   return generatePuzzle(size, seededRandom(mixSeed('streak', seed, level, reroll)))
 }
+
+export const ENDLESS_PUZZLES_PER_LEVEL = 7
+/** The average endless size covers about 63% of the way from 5 to 13 crystals in this many levels. */
+const ENDLESS_RAMP_LEVELS = 20
+const ENDLESS_SIZE_SPREAD = 1.5
+
+/**
+ * Sizes of one endless level, smallest first. The average size eases from 5 toward 13
+ * crystals without quite reaching it: gentle at first, and it never runs out of levels.
+ */
+export function endlessSizes(seed: string, level: number): number[] {
+  const random = seededRandom(mixSeed('endless-sizes', seed, level))
+  const ramp = 1 - Math.exp(-(level - 1) / ENDLESS_RAMP_LEVELS)
+  const center = MIN_SIZE + (MAX_SIZE - MIN_SIZE) * ramp
+  return range(ENDLESS_PUZZLES_PER_LEVEL)
+    .map(() => Math.round(center + (random() * 2 - 1) * ENDLESS_SIZE_SPREAD))
+    .map((size) => Math.min(Math.max(size, MIN_SIZE), MAX_SIZE))
+    .sort((a, b) => a - b)
+}
+
+/**
+ * Early levels keep the first puzzle built, which often has several solutions;
+ * later levels keep the tightest of more candidates.
+ */
+export function endlessPuzzle(seed: string, level: number, index: number): Puzzle {
+  const size = endlessSizes(seed, level)[index] ?? MIN_SIZE
+  const candidates = Math.min(1 + 2 * (level - 1), 32)
+  return generatePuzzle(size, seededRandom(mixSeed('endless', seed, level, index)), candidates)
+}
+
+/** "1:23", rounding up to the next second. */
+export function formatClock(ms: number): string {
+  const seconds = Math.ceil(ms / 1000)
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+}

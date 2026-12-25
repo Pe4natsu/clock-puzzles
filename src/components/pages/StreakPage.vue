@@ -12,8 +12,20 @@ import { useClockGame } from '@/composables/useClockGame'
 import { useCountdown } from '@/composables/useCountdown'
 import { useI18n } from '@/composables/useI18n'
 import type { GameAction } from '@/types/game'
-import { randomSeed, STREAK_SIZES, streakPuzzle, streakTimeLimitMs } from '@/utils/modes'
-import { loadStreak, saveStreak, saveStreakBest, type StreakStatus } from '@/utils/progress'
+import {
+  formatClock,
+  randomSeed,
+  STREAK_SIZES,
+  streakPuzzle,
+  streakTimeLimitMs,
+} from '@/utils/modes'
+import {
+  loadStreak,
+  loadStreakBest,
+  saveStreak,
+  saveStreakBest,
+  type StreakStatus,
+} from '@/utils/progress'
 import { MIN_SIZE } from '@/utils/puzzle'
 
 const props = defineProps<{ seed: string }>()
@@ -28,6 +40,9 @@ const resumed = saved?.seed === props.seed ? saved : null
 const level = ref(Math.min(Math.max(resumed?.level ?? 0, 0), LAST))
 const reroll = ref(Math.max(resumed?.reroll ?? 0, 0))
 const runStatus = ref<StreakStatus>(resumed?.status ?? 'playing')
+const elapsedMs = ref(Math.max(resumed?.elapsedMs ?? 0, 0))
+const best = ref(loadStreakBest())
+const isNewBest = ref(false)
 
 const size = computed(() => STREAK_SIZES[level.value] ?? MIN_SIZE)
 const game = useClockGame(computed(() => streakPuzzle(props.seed, level.value, reroll.value)))
@@ -40,6 +55,9 @@ const countdown = useCountdown(
   () => runStatus.value === 'playing' && status.value !== 'won',
 )
 const { remainingMs } = countdown
+/** Time spent on the run: the cleared levels plus the current one. */
+const runMs = computed(() => elapsedMs.value + limitMs.value - remainingMs.value)
+const bestTime = computed(() => (best.value.ms === null ? null : formatClock(best.value.ms)))
 
 const pips = computed(() =>
   STREAK_SIZES.map((crystals, i) => {
@@ -60,7 +78,8 @@ watch(
 
 watch(status, (value) => {
   if (value !== 'won') return
-  saveStreakBest(size.value)
+  isNewBest.value = saveStreakBest({ size: size.value, ms: runMs.value })
+  best.value = loadStreakBest()
   if (level.value === LAST) runStatus.value = 'complete'
 })
 
@@ -71,6 +90,7 @@ watchEffect(() =>
     reroll: reroll.value,
     path: path.value,
     remainingMs: remainingMs.value,
+    elapsedMs: elapsedMs.value,
     status: runStatus.value,
   }),
 )
@@ -82,6 +102,7 @@ function rerollPuzzle() {
 }
 
 function nextLevel() {
+  elapsedMs.value = runMs.value
   level.value++
   reroll.value = 0
   game.reset()
@@ -126,21 +147,26 @@ const actions = computed<GameAction[]>(() => {
       </ProgressPips>
     </template>
     <template #caption>
-      <PromptBanner v-if="runStatus === 'over'">
-        <StableText is-centered :pick="(m) => m.streak.timeUp(size)" />
-      </PromptBanner>
-      <PromptBanner v-else-if="runStatus === 'complete'" is-victory>
-        <StableText is-centered :pick="(m) => m.streak.complete" />
-      </PromptBanner>
-      <PromptBanner v-else-if="status === 'won'" is-victory>
-        <StableText is-centered :pick="(m) => m.prompt.won" />
-      </PromptBanner>
-      <PromptBanner v-else-if="status === 'lost'">
-        <StableText is-centered :pick="(m) => m.streak.stuck" />
-      </PromptBanner>
-      <PromptBanner v-else-if="status === 'ready'">
-        <StableText is-centered :pick="(m) => m.prompt.start" />
-      </PromptBanner>
+      <div class="streak-page__caption">
+        <PromptBanner v-if="runStatus === 'over'">
+          <StableText is-centered :pick="(m) => m.streak.timeUp(size)" />
+        </PromptBanner>
+        <PromptBanner v-else-if="runStatus === 'complete'" is-victory>
+          <StableText is-centered :pick="(m) => m.streak.complete(formatClock(runMs))" />
+        </PromptBanner>
+        <PromptBanner v-else-if="status === 'won'" is-victory>
+          <StableText is-centered :pick="(m) => m.prompt.won" />
+        </PromptBanner>
+        <PromptBanner v-else-if="status === 'lost'">
+          <StableText is-centered :pick="(m) => m.streak.stuck" />
+        </PromptBanner>
+        <PromptBanner v-else-if="status === 'ready'">
+          <StableText is-centered :pick="(m) => m.prompt.start" />
+        </PromptBanner>
+        <p v-if="runStatus !== 'playing' && best.size > 0" class="streak-page__best">
+          <StableText is-centered :pick="(m) => m.streak.best(best.size, bestTime, isNewBest)" />
+        </p>
+      </div>
     </template>
   </GameScreen>
 </template>
@@ -149,5 +175,17 @@ const actions = computed<GameAction[]>(() => {
 .streak-page__icon {
   margin-left: 4px;
   color: #ffb36b;
+}
+
+.streak-page__caption {
+  display: grid;
+  justify-items: center;
+}
+
+.streak-page__best {
+  margin: 6px 0 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  text-align: center;
 }
 </style>

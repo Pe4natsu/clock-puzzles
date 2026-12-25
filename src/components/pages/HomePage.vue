@@ -3,21 +3,12 @@ import RiftBackdrop from '@/components/atoms/RiftBackdrop.vue'
 import StableText from '@/components/atoms/StableText.vue'
 import LanguageSwitch from '@/components/molecules/LanguageSwitch.vue'
 import LocationTitle from '@/components/molecules/LocationTitle.vue'
-import ModeCard from '@/components/molecules/ModeCard.vue'
-import { useI18n } from '@/composables/useI18n'
-import { DAILY_SIZES, dateKey, STREAK_SIZES } from '@/utils/modes'
-import { loadCasual, loadDaily, loadStreak, loadStreakBest } from '@/utils/progress'
+import ModeMenu from '@/components/organisms/ModeMenu.vue'
 import { pickOrbit } from '@/utils/threeBody'
 
-const { t } = useI18n()
+const appTag = import.meta.env.VITE_APP_TAG ?? 'dev'
 
 const orbit = pickOrbit(Math.random)
-
-const dailySolved = loadDaily(dateKey())?.solved.filter(Boolean).length ?? 0
-const streak = loadStreak()
-const streakSize = streak?.status === 'playing' ? STREAK_SIZES[streak.level] : undefined
-const streakBest = loadStreakBest()
-const casual = loadCasual()
 
 // Arriving from the daily challenge ending: fade in from white, once.
 const isFromFinale = (window.history.state as { fromFinale?: unknown } | null)?.fromFinale === true
@@ -34,65 +25,18 @@ if (isFromFinale) window.history.replaceState({ ...window.history.state, fromFin
     <main class="home-page__main">
       <LocationTitle class="home-page__title">
         <StableText :pick="(m) => m.header.title" />
-        <template #subtitle><StableText :pick="(m) => m.home.tagline" /></template>
+        <template #subtitle>
+          <StableText :pick="(m) => m.home.tagline" />
+        </template>
       </LocationTitle>
 
-      <nav class="home-page__nav" :aria-label="t.menu.modes">
-        <ul class="home-page__modes">
-          <li>
-            <ModeCard to="/daily" icon="calendar" :is-done="dailySolved === DAILY_SIZES.length">
-              <template #title>
-                <StableText is-centered :pick="(m) => m.modes.daily.name" />
-              </template>
-              <StableText is-centered :pick="(m) => m.modes.daily.description" />
-              <template #status>
-                <StableText :pick="(m) => m.home.daily(dailySolved, DAILY_SIZES.length)" />
-              </template>
-            </ModeCard>
-          </li>
-          <li>
-            <ModeCard to="/streak" icon="flame">
-              <template #title>
-                <StableText is-centered :pick="(m) => m.modes.streak.name" />
-              </template>
-              <StableText is-centered :pick="(m) => m.modes.streak.description" />
-              <template #status>
-                <StableText
-                  is-centered
-                  :pick="
-                    (m) =>
-                      streakSize ? m.home.streakRun(streakSize) : m.home.streakBest(streakBest)
-                  "
-                />
-              </template>
-            </ModeCard>
-          </li>
-          <li>
-            <ModeCard to="/casual" icon="hourglass">
-              <template #title>
-                <StableText is-centered :pick="(m) => m.modes.casual.name" />
-              </template>
-              <StableText is-centered :pick="(m) => m.modes.casual.description" />
-              <template v-if="casual" #status>
-                <StableText is-centered :pick="(m) => m.home.casual(casual?.size ?? 0)" />
-              </template>
-            </ModeCard>
-          </li>
-          <li>
-            <ModeCard to="/tutorial" icon="book">
-              <template #title>
-                <StableText is-centered :pick="(m) => m.tutorial.name" />
-              </template>
-              <StableText is-centered :pick="(m) => m.tutorial.description" />
-            </ModeCard>
-          </li>
-        </ul>
-      </nav>
+      <ModeMenu class="home-page__nav" />
     </main>
 
     <div v-if="isFromFinale" class="home-page__whiteout" aria-hidden="true" />
 
     <footer class="home-page__credit">
+      <span class="stable-tag">{{ appTag }}</span>
       <StableText is-centered :pick="(m) => m.credit" />
     </footer>
   </div>
@@ -130,24 +74,6 @@ if (isFromFinale) window.history.replaceState({ ...window.history.state, fromFin
   width: 100%;
 }
 
-.home-page__modes {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 270px));
-  justify-content: center;
-  gap: clamp(14px, 2.4vw, 26px);
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Four cards: one row when wide, two by two when narrower, never an orphan. */
-@media (max-width: 1100px) {
-  .home-page__modes {
-    grid-template-columns: repeat(2, minmax(0, 340px));
-  }
-}
-
 .home-page__whiteout {
   position: fixed;
   inset: 0;
@@ -172,6 +98,13 @@ if (isFromFinale) window.history.replaceState({ ...window.history.state, fromFin
   text-align: center;
 }
 
+.stable-tag {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
 @media (max-width: 600px) {
   .home-page {
     gap: 10px;
@@ -183,11 +116,6 @@ if (isFromFinale) window.history.replaceState({ ...window.history.state, fromFin
 
   .home-page__title :deep(h1) {
     font-size: 1.9rem;
-  }
-
-  .home-page__modes {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
   }
 
   .home-page__credit {
