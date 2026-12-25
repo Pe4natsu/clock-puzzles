@@ -44,8 +44,6 @@ export const fr: Messages = {
       size > 0
         ? `Meilleure série\u00a0: ${size} cristaux${time ? ` en ${time}` : ''}`
         : "Aucune série pour l'instant",
-    streakRun: (size) => `Série en cours\u00a0: ${size} cristaux`,
-    casual: (size) => `Dernière horloge\u00a0: ${size} cristaux`,
     endless: (level, solved, total) => `Niveau ${level}\u00a0: ${solved}/${total} scellées`,
   },
   daily: {

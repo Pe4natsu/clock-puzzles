@@ -42,8 +42,6 @@ export const en = {
     daily: (solved: number, total: number) => `${solved}/${total} sealed today`,
     streakBest: (size: number, time: string | null) =>
       size > 0 ? `Best run: ${size} crystals${time ? ` in ${time}` : ''}` : 'No run yet',
-    streakRun: (size: number) => `Run in progress: ${size} crystals`,
-    casual: (size: number) => `Last clock: ${size} crystals`,
     endless: (level: number, solved: number, total: number) =>
       `Level ${level}: ${solved}/${total} sealed`,
   },
