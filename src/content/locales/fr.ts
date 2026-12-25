@@ -31,14 +31,20 @@ export const fr: Messages = {
       name: 'Libre',
       description: "Toutes les tailles d'horloge, à votre rythme, avec indices et annulation.",
     },
+    endless: {
+      name: 'Sans fin',
+      description:
+        'Sept énigmes par niveau, chaque niveau un peu plus dur. Annulation permise, un indice toutes les 5 énigmes scellées.',
+    },
   },
   home: {
     tagline: 'Choisissez votre épreuve',
     daily: (solved, total) => `${solved}/${total} scellées aujourd'hui`,
-    streakBest: (best) =>
-      best > 0 ? `Meilleure série\u00a0: ${best} cristaux` : "Aucune série pour l'instant",
-    streakRun: (size) => `Série en cours\u00a0: ${size} cristaux`,
-    casual: (size) => `Dernière horloge\u00a0: ${size} cristaux`,
+    streakBest: (size, time) =>
+      size > 0
+        ? `Meilleure série\u00a0: ${size} cristaux${time ? ` en ${time}` : ''}`
+        : "Aucune série pour l'instant",
+    endless: (level, solved, total) => `Niveau ${level}\u00a0: ${solved}/${total} scellées`,
   },
   daily: {
     progress: 'Énigmes du jour',
@@ -53,7 +59,20 @@ export const fr: Messages = {
     pip: (size, isCleared) => `${size} cristaux${isCleared ? ', réussi' : ''}`,
     stuck: 'Impasse. Recommencez pour une nouvelle énigme',
     timeUp: (size) => `Temps écoulé à ${size} cristaux\u00a0!`,
-    complete: 'Série terminée\u00a0!',
+    complete: (time) => `Série terminée en ${time}\u00a0!`,
+    best: (size, time, isNew) =>
+      `${isNew ? 'Nouveau record' : 'Meilleure série'}\u00a0: ${size} cristaux${time ? ` en ${time}` : ''}`,
+  },
+  endless: {
+    progress: 'Progression du niveau',
+    level: (level) => `Niveau ${level}`,
+    pip: (index, size, isSolved) =>
+      `Énigme ${index}, ${size} cristaux${isSolved ? ', scellée' : ''}`,
+    hints: (count) => `Indice (${count})`,
+    won: (isHintGained) => `Faille scellée\u00a0!${isHintGained ? ' +1 indice' : ''}`,
+    cleared: (level, isHintGained) =>
+      `Niveau ${level} terminé\u00a0!${isHintGained ? ' +1 indice' : ''}`,
+    stuck: 'Impasse. Annulez ou recommencez',
   },
   size: {
     group: "Taille de l'horloge",

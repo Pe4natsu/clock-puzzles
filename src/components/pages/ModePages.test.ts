@@ -8,7 +8,7 @@ import { createMemoryHistory } from 'vue-router'
 
 import App from '@/App.vue'
 import { createAppRouter } from '@/router'
-import { dailyPuzzle, dateKey, streakPuzzle } from '@/utils/modes'
+import { dailyPuzzle, dateKey, endlessPuzzle, streakPuzzle } from '@/utils/modes'
 import { findSolution, type Puzzle } from '@/utils/puzzle'
 
 async function renderRoute(path: string) {
@@ -44,12 +44,13 @@ afterEach(() => {
 })
 
 describe('HomePage', () => {
-  it('lists the three modes and opens one', async () => {
+  it('lists the modes and opens one', async () => {
     const user = userEvent.setup()
     const router = await renderRoute('/')
 
     expect(screen.getByRole('link', { name: /Daily Challenge/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Streak/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Endless/ })).toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: /Casual/ }))
 
     await waitFor(() => expect(router.currentRoute.value.name).toBe('casual'))
@@ -134,7 +135,7 @@ describe('StreakPage', () => {
   it('starts at 5 crystals with a countdown and no hint or undo', async () => {
     await renderRoute('/streak/abc123')
 
-    expect(await screen.findByRole('timer', { name: 'Time left' })).toHaveTextContent(/0:(50|49)/)
+    expect(await screen.findByRole('timer', { name: 'Time left' })).toHaveTextContent(/1:(40|39)/)
     expect(boardNumbers()).toHaveLength(5)
     expect(screen.queryByRole('button', { name: 'Hint' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
@@ -158,7 +159,18 @@ describe('StreakPage', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }))
 
     expect(boardNumbers()).toHaveLength(6)
-    expect(screen.getByRole('timer')).toHaveTextContent(/1:00|0:59/)
+    expect(screen.getByRole('timer')).toHaveTextContent(/2:00|1:59/)
+    const best = JSON.parse(localStorage.getItem('clock-puzzles:streak-best') ?? 'null')
+    expect(best).toEqual({ size: 5, ms: expect.any(Number) })
+  })
+
+  it('shows the best run once the run is over', async () => {
+    const run = { seed: 'abc123', level: 2, reroll: 0, path: [], remainingMs: 0, status: 'over' }
+    localStorage.setItem('clock-puzzles:streak', JSON.stringify(run))
+    localStorage.setItem('clock-puzzles:streak-best', JSON.stringify({ size: 9, ms: 83_000 }))
+    await renderRoute('/streak/abc123')
+
+    expect(await screen.findByText('Best run: 9 crystals in 1:23')).toBeInTheDocument()
   })
 
   it('ends the run when the time is up', async () => {
@@ -173,5 +185,55 @@ describe('StreakPage', () => {
 
     await waitFor(() => expect(router.currentRoute.value.params.seed).not.toBe('abc123'))
     expect(await screen.findAllByRole('button', { name: /^Position/ })).toHaveLength(5)
+  })
+})
+
+describe('EndlessPage', () => {
+  const save = (index: number, level = 1, hints = 0) =>
+    localStorage.setItem(
+      'clock-puzzles:endless',
+      JSON.stringify({ seed: 'abc123', level, index, path: [], hints }),
+    )
+
+  it('allows undo but no hint, and moves to the next puzzle of the level', async () => {
+    const user = userEvent.setup()
+    save(0)
+    await renderRoute('/endless')
+
+    expect(await screen.findByRole('button', { name: 'Undo' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hint (0)' })).toBeDisabled()
+    expect(boardNumbers()).toEqual(endlessPuzzle('abc123', 1, 0).values)
+    await solve(endlessPuzzle('abc123', 1, 0))
+    expect(await screen.findByText('Rift sealed!')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+
+    expect(boardNumbers()).toEqual(endlessPuzzle('abc123', 1, 1).values)
+  })
+
+  it('clears the level after its seventh puzzle and starts the next level', async () => {
+    const user = userEvent.setup()
+    save(6)
+    await renderRoute('/endless')
+
+    await solve(endlessPuzzle('abc123', 1, 6))
+    expect(await screen.findByText('Level 1 cleared!')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+
+    expect(await screen.findByText('Level 2')).toBeInTheDocument()
+    expect(boardNumbers()).toEqual(endlessPuzzle('abc123', 2, 0).values)
+  })
+
+  it('earns a hint every fifth puzzle sealed and spends it on use', async () => {
+    const user = userEvent.setup()
+    save(4)
+    await renderRoute('/endless')
+
+    await solve(endlessPuzzle('abc123', 1, 4))
+    expect(await screen.findByText('Rift sealed! +1 hint')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(screen.getByRole('button', { name: 'Hint (1)' }))
+
+    expect(screen.getByRole('button', { name: 'Hint (0)' })).toBeDisabled()
+    expect(JSON.parse(localStorage.getItem('clock-puzzles:endless') ?? '{}').hints).toBe(0)
   })
 })
