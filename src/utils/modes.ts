@@ -12,7 +12,7 @@ export const DAILY_SIZES = [5, 6, 7, 8, 9] as const
 export const STREAK_SIZES = range(MAX_SIZE - MIN_SIZE + 1).map((i) => MIN_SIZE + i)
 export const CASUAL_DEFAULT_SIZE = 7
 /** Streak time limit per puzzle, which grows with its size. */
-export const STREAK_SECONDS_PER_CRYSTAL = 10
+export const STREAK_SECONDS_PER_CRYSTAL = 20
 
 export function streakTimeLimitMs(size: number): number {
   return size * STREAK_SECONDS_PER_CRYSTAL * 1000

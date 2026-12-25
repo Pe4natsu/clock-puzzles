@@ -135,7 +135,7 @@ describe('StreakPage', () => {
   it('starts at 5 crystals with a countdown and no hint or undo', async () => {
     await renderRoute('/streak/abc123')
 
-    expect(await screen.findByRole('timer', { name: 'Time left' })).toHaveTextContent(/0:(50|49)/)
+    expect(await screen.findByRole('timer', { name: 'Time left' })).toHaveTextContent(/1:(40|39)/)
     expect(boardNumbers()).toHaveLength(5)
     expect(screen.queryByRole('button', { name: 'Hint' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
@@ -159,7 +159,7 @@ describe('StreakPage', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }))
 
     expect(boardNumbers()).toHaveLength(6)
-    expect(screen.getByRole('timer')).toHaveTextContent(/1:00|0:59/)
+    expect(screen.getByRole('timer')).toHaveTextContent(/2:00|1:59/)
     const best = JSON.parse(localStorage.getItem('clock-puzzles:streak-best') ?? 'null')
     expect(best).toEqual({ size: 5, ms: expect.any(Number) })
   })
