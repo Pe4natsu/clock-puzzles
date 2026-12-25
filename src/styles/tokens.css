@@ -1,5 +1,12 @@
 /* Design tokens: twilight violet, lavender light, crystal cyan and filigree gold. */
 :root {
+  /* Flat icon tiles: solid indigo square, white glyph with a lavender second tone. */
+  --tile: #2c1f66;
+  --tile-raised: #3a2a85;
+  --tile-glyph: #ffffff;
+  --tile-glyph-soft: #b6a6f2;
+  --tile-shadow: 0 4px 0 rgba(8, 4, 28, 0.6), 0 10px 18px rgba(4, 2, 18, 0.4);
+
   color-scheme: dark;
 
   --night-0: #0b0724;

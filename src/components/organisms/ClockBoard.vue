@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import ClockDefs from '@/components/atoms/ClockDefs.vue'
 import ClockHand from '@/components/atoms/ClockHand.vue'
 import ClockNode, { type ClockNodeState } from '@/components/atoms/ClockNode.vue'
+import CountMarks from '@/components/atoms/CountMarks.vue'
 import DialFace from '@/components/atoms/DialFace.vue'
 import type { GameStatus } from '@/composables/useClockGame'
 import { useI18n } from '@/composables/useI18n'
@@ -17,6 +18,8 @@ const props = defineProps<{
   handTargets: readonly number[]
   hint: number | null
   status: GameStatus
+  /** Settings counted one by one (tutorial), in counting order. */
+  marks?: readonly number[]
 }>()
 
 const emit = defineEmits<{ select: [slot: number] }>()
@@ -133,6 +136,15 @@ const boardLabel = computed(() =>
       :is-hinted="node.slot === hint"
       :label="node.label"
       @select="emit('select', node.slot)"
+    />
+
+    <CountMarks
+      v-if="marks?.length"
+      :key="marks.join('-')"
+      :slots="marks"
+      :count="count"
+      :ring="RING"
+      :radius="nodeRadius"
     />
   </svg>
 </template>

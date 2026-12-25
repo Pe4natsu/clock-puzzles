@@ -37,7 +37,7 @@ if (isFromFinale) window.history.replaceState({ ...window.history.state, fromFin
         <template #subtitle><StableText :pick="(m) => m.home.tagline" /></template>
       </LocationTitle>
 
-      <nav :aria-label="t.menu.modes">
+      <nav class="home-page__nav" :aria-label="t.menu.modes">
         <ul class="home-page__modes">
           <li>
             <ModeCard to="/daily" icon="calendar" :is-done="dailySolved === DAILY_SIZES.length">
@@ -76,6 +76,14 @@ if (isFromFinale) window.history.replaceState({ ...window.history.state, fromFin
               <template v-if="casual" #status>
                 <StableText is-centered :pick="(m) => m.home.casual(casual?.size ?? 0)" />
               </template>
+            </ModeCard>
+          </li>
+          <li>
+            <ModeCard to="/tutorial" icon="book">
+              <template #title>
+                <StableText is-centered :pick="(m) => m.tutorial.name" />
+              </template>
+              <StableText is-centered :pick="(m) => m.tutorial.description" />
             </ModeCard>
           </li>
         </ul>
@@ -118,14 +126,26 @@ if (isFromFinale) window.history.replaceState({ ...window.history.state, fromFin
   font-size: clamp(2rem, 6vw, 3.4rem);
 }
 
+.home-page__nav {
+  width: 100%;
+}
+
 .home-page__modes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 270px));
+  justify-content: center;
   gap: clamp(14px, 2.4vw, 26px);
-  width: min(100%, 980px);
+  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Four cards: one row when wide, two by two when narrower, never an orphan. */
+@media (max-width: 1100px) {
+  .home-page__modes {
+    grid-template-columns: repeat(2, minmax(0, 340px));
+  }
 }
 
 .home-page__whiteout {
@@ -158,7 +178,7 @@ if (isFromFinale) window.history.replaceState({ ...window.history.state, fromFin
   }
 
   .home-page__main {
-    gap: 18px;
+    gap: 14px;
   }
 
   .home-page__title :deep(h1) {
@@ -166,6 +186,7 @@ if (isFromFinale) window.history.replaceState({ ...window.history.state, fromFin
   }
 
   .home-page__modes {
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
 

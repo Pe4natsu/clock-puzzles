@@ -20,8 +20,7 @@ export const fr: Messages = {
   modes: {
     daily: {
       name: 'Défi du jour',
-      description:
-        'Cinq énigmes quotidiennes. Sans indice ni annulation.',
+      description: 'Cinq énigmes quotidiennes. Sans indice ni annulation.',
     },
     streak: {
       name: 'Série',
@@ -93,6 +92,31 @@ export const fr: Messages = {
       "Les emplacements vides comptent toujours quand les aiguilles bougent. L'horloge ne rétrécit jamais.",
     goal: 'Videz tous les cristaux pour sceller la faille. Si les deux aiguilles désignent des emplacements vides, vous êtes bloqué.',
     close: 'Compris',
+  },
+  tutorial: {
+    name: 'Tutoriel',
+    description: 'Apprenez les règles sur une petite horloge guidée.',
+    progress: 'Étapes du tutoriel',
+    pip: (index, isDone) => `Étape ${index}${isDone ? ', terminée' : ''}`,
+    continue: 'Continuer',
+    steps: {
+      start: 'Choisissez le cristal lumineux',
+      pick: "Choisissez le cristal lumineux\u00a0: l'autre mène à une impasse",
+      pickMeet: 'Choisissez le cristal désigné par les deux aiguilles',
+      free: 'À vous\u00a0: choisissez un cristal désigné par une aiguille',
+      finish: "Suivez les aiguilles jusqu'au dernier cristal",
+    },
+    counts: {
+      value: (n) =>
+        `Vous avez choisi un ${n}\u00a0: les deux aiguilles avancent de ${n} emplacements`,
+      gold: (n) => `L'aiguille dorée avance de ${n} emplacements dans le sens horaire`,
+      silver: (n) => `L'aiguille argentée avance de ${n} emplacements dans le sens inverse`,
+      empty: (n) =>
+        `Vous avez choisi un ${n}. La dorée avance de ${n}\u00a0: l'emplacement vide compte`,
+      meet: (n) => `L'argentée avance de ${n} dans l'autre sens\u00a0: les deux se rejoignent`,
+    },
+    done: 'Faille scellée\u00a0! Vous êtes prêt',
+    playCasual: 'Jouer en libre',
   },
   board: {
     states: {

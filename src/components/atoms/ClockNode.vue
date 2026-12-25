@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import ClockGem from '@/components/atoms/ClockGem.vue'
-import { diamondPoints, sparklePath } from '@/utils/shapes'
+import { diamondPoints } from '@/utils/shapes'
 
 export type ClockNodeState = 'available' | 'blocked' | 'consumed' | 'current'
 
@@ -21,7 +21,7 @@ const emit = defineEmits<{ select: [] }>()
 const isInteractive = computed(() => props.state === 'available')
 
 const frame = computed(() => diamondPoints(props.radius * 1.05, props.radius * 1.28))
-const glint = computed(() => sparklePath(props.radius * 0.55))
+const halo = computed(() => diamondPoints(props.radius * 1.5, props.radius * 1.8))
 
 function handleActivate() {
   if (isInteractive.value) emit('select')
@@ -41,6 +41,7 @@ function handleActivate() {
     @keydown.space.prevent="handleActivate"
   >
     <circle class="clock-node__glow" :r="radius * 1.9" />
+    <polygon v-if="isHinted" class="clock-node__halo" :points="halo" />
     <polygon class="clock-node__frame" :points="frame" />
     <!-- The picked crystal fades away; undo brings it back. -->
     <Transition name="gem">
@@ -52,12 +53,6 @@ function handleActivate() {
         :is-dim="state === 'blocked'"
       />
     </Transition>
-    <path
-      v-if="isHinted"
-      class="clock-node__glint"
-      :d="glint"
-      :transform="`translate(${radius * 0.95} ${-radius * 1.05})`"
-    />
   </g>
 </template>
 
@@ -67,8 +62,7 @@ function handleActivate() {
 }
 
 .clock-node__glow,
-.clock-node__gem,
-.clock-node__glint {
+.clock-node__gem {
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -140,25 +134,34 @@ function handleActivate() {
   opacity: 1;
 }
 
-/* Hint: golden light and a twinkling glint. */
+/* Hint: a golden light that breathes around the setting; nothing changes size. */
 .clock-node--hinted .clock-node__glow {
   fill: url(#glow-gold);
   opacity: 1;
 }
-.clock-node__glint {
-  fill: var(--gold-light);
-  animation: glint 1.2s ease-in-out infinite;
+/* A blurred copy of the setting behind it: the actual glow. */
+.clock-node__halo {
+  fill: #ffd98a;
+  filter: blur(6px);
+  animation: hint-glow 1.8s ease-in-out infinite;
+}
+.clock-node--hinted .clock-node__frame {
+  stroke: var(--gold-light);
+  stroke-width: 0.9;
+  filter: drop-shadow(0 0 1.5px rgba(255, 236, 180, 0.95))
+    drop-shadow(0 0 4px rgba(230, 196, 119, 0.8));
+}
+.clock-node--hinted .clock-node__gem {
+  filter: drop-shadow(0 0 2.5px rgba(255, 230, 160, 0.85));
 }
 
-@keyframes glint {
+@keyframes hint-glow {
   0%,
   100% {
-    opacity: 0.4;
-    scale: 0.6;
+    opacity: 0.35;
   }
   50% {
-    opacity: 1;
-    scale: 1.15;
+    opacity: 0.95;
   }
 }
 </style>

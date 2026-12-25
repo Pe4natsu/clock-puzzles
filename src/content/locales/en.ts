@@ -21,13 +21,11 @@ export const en = {
   modes: {
     daily: {
       name: 'Daily Challenge',
-      description:
-        'Five puzzles that change every day. No hint, no undo.',
+      description: 'Five puzzles that change every day. No hint, no undo.',
     },
     streak: {
       name: 'Streak',
-      description:
-        'Run against the clock. No hint, no undo: a reset deals a new puzzle.',
+      description: 'Run against the clock. No hint, no undo: a reset deals a new puzzle.',
     },
     casual: {
       name: 'Casual',
@@ -93,6 +91,31 @@ export const en = {
     empty: 'Empty settings still count when the hands move. The clock never shrinks.',
     goal: "Clear every crystal to seal the rift. If both hands point at empty settings, you're stuck.",
     close: 'Got it',
+  },
+  tutorial: {
+    name: 'Tutorial',
+    description: 'Learn the rules on a small guided clock.',
+    progress: 'Tutorial steps',
+    pip: (index: number, isDone: boolean) => `Step ${index}${isDone ? ', done' : ''}`,
+    continue: 'Continue',
+    // Steps where the player picks; the glowing crystal is the one to pick.
+    steps: {
+      start: 'Pick the glowing crystal',
+      pick: 'Pick the glowing crystal: the other one leads to a dead end',
+      pickMeet: 'Pick the crystal both hands point at',
+      free: 'Your turn: pick a crystal the hands point at',
+      finish: 'Follow the hands until every crystal is gone',
+    },
+    // Explanations, advanced with Continue; n is the number on the crystal just picked.
+    counts: {
+      value: (n: number) => `You picked a ${n}: both hands move ${n} settings`,
+      gold: (n: number) => `The gold hand moves ${n} settings clockwise`,
+      silver: (n: number) => `The silver hand moves ${n} settings counter-clockwise`,
+      empty: (n: number) => `You picked a ${n}. Gold moves ${n}: the empty setting still counts`,
+      meet: (n: number) => `Silver moves ${n} the other way: both hands meet`,
+    },
+    done: 'Rift sealed! You are ready',
+    playCasual: 'Play casual',
   },
   board: {
     states: {

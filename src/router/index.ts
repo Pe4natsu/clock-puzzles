@@ -63,6 +63,11 @@ export function createAppRouter(history: RouterHistory = createWebHashHistory())
         beforeEnter: (to) => isSeed(String(to.params.seed)) || { path: '/streak' },
         props: true,
       },
+      {
+        path: '/tutorial',
+        name: 'tutorial',
+        component: () => import('@/components/pages/TutorialPage.vue'),
+      },
       // Dev server only: replays the end of a daily challenge (dropped from production builds).
       ...(import.meta.env.DEV
         ? [

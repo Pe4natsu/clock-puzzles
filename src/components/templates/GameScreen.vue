@@ -16,6 +16,8 @@ const props = defineProps<{
   actions: readonly GameAction[]
   /** Freezes the board as a dead end, e.g. when the streak timer runs out. */
   isLocked?: boolean
+  /** Settings counted one by one on the board (tutorial). */
+  marks?: readonly number[]
 }>()
 
 const { values, consumed, current, handTargets, hint } = props.game
@@ -68,6 +70,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
         :hand-targets="handTargets"
         :hint="isLocked ? null : hint"
         :status="status"
+        :marks="marks"
         @select="handleSelect"
       />
     </template>

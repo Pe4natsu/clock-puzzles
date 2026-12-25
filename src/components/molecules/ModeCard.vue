@@ -63,18 +63,18 @@ defineProps<{ to: RouteLocationRaw; icon: GameIconName; isDone?: boolean }>()
 }
 
 .mode-card__medallion {
+  --game-icon-accent: var(--tile-glyph-soft);
+  --game-icon-accent-opacity: 1;
+
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  border: 2px solid transparent;
-  border-radius: 50%;
-  font-size: 1.2rem;
-  color: var(--gold-light);
-  background:
-    radial-gradient(circle at 50% 30%, #4b3aa6, #21155e 62%, #140c3d) padding-box,
-    linear-gradient(140deg, #fff4d1, #d3ac5a 40%, #7a5a22 75%, #e6c477) border-box;
-  box-shadow: inset 0 0 0 3px rgba(10, 6, 32, 0.85);
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  font-size: 1.6rem;
+  color: var(--tile-glyph);
+  background: var(--tile);
+  box-shadow: var(--tile-shadow);
 }
 
 /* Left-aligned so the check sits right against the text in every language. */
@@ -97,10 +97,6 @@ defineProps<{ to: RouteLocationRaw; icon: GameIconName; isDone?: boolean }>()
   color: #fff;
   font-size: 0.5rem;
   animation: seal-in 0.45s var(--ease-out) both;
-}
-
-.mode-card__done :deep(.game-icon) {
-  stroke-width: 3.2;
 }
 
 @keyframes seal-in {
@@ -143,8 +139,8 @@ defineProps<{ to: RouteLocationRaw; icon: GameIconName; isDone?: boolean }>()
       'icon status';
     align-items: center;
     justify-items: start;
-    gap: 3px 14px;
-    padding: 12px 14px;
+    gap: 2px 14px;
+    padding: 10px 14px;
     border-radius: 14px;
     text-align: left;
   }
@@ -156,9 +152,10 @@ defineProps<{ to: RouteLocationRaw; icon: GameIconName; isDone?: boolean }>()
 
   .mode-card__medallion {
     grid-area: icon;
-    width: 50px;
-    height: 50px;
-    font-size: 0.95rem;
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    font-size: 1.3rem;
   }
 
   .mode-card__title {
