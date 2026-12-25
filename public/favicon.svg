@@ -1,6 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <circle cx="32" cy="32" r="28" fill="#0b1630" stroke="#5fe1ff" stroke-width="4"/>
-  <path d="M32 32 L32 12" stroke="#ffd66b" stroke-width="5" stroke-linecap="round"/>
-  <path d="M32 32 L47 41" stroke="#5fe1ff" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="32" cy="32" r="4" fill="#ffd66b"/>
+  <defs>
+    <radialGradient id="face" cx="0.5" cy="0.42" r="0.6">
+      <stop offset="0" stop-color="#b48cff"/>
+      <stop offset="0.55" stop-color="#4b2db5"/>
+      <stop offset="1" stop-color="#1a0f52"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1c9"/>
+      <stop offset="0.5" stop-color="#e6c477"/>
+      <stop offset="1" stop-color="#9c7430"/>
+    </linearGradient>
+    <linearGradient id="crystal" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#f0feff"/>
+      <stop offset="0.35" stop-color="#8ff0ff"/>
+      <stop offset="1" stop-color="#1f6fb8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="28" fill="url(#face)" stroke="url(#gold)" stroke-width="5"/>
+  <path d="M32 8 L37 14.5 L32 21 L27 14.5Z" fill="url(#crystal)" stroke="#e6c477" stroke-width="1.6" stroke-linejoin="round"/>
+  <g fill="#e6c477" stroke="#e6c477" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 32 V28" stroke-width="3.4"/>
+    <path d="M32 22.5 L36.5 29.5 L27.5 29.5Z" stroke-width="1"/>
+    <g transform="rotate(125 32 32)">
+      <path d="M32 32 V16" stroke-width="3.4"/>
+      <path d="M32 10 L36.5 17.5 L27.5 17.5Z" stroke-width="1"/>
+    </g>
+  </g>
+  <circle cx="32" cy="32" r="5" fill="url(#gold)"/>
+  <circle cx="32" cy="32" r="2.2" fill="#7eeaff"/>
 </svg>
