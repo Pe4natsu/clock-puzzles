@@ -1,33 +1,37 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import TitleBlock from '@/components/molecules/TitleBlock.vue'
+import PromptBanner from '@/components/molecules/PromptBanner.vue'
+import RulesDialog from '@/components/molecules/RulesDialog.vue'
 import ClockBoard from '@/components/organisms/ClockBoard.vue'
-import GamePanel from '@/components/organisms/GamePanel.vue'
+import HudBottomBar from '@/components/organisms/HudBottomBar.vue'
+import HudTopBar from '@/components/organisms/HudTopBar.vue'
 import GameLayout from '@/components/templates/GameLayout.vue'
 import { useClockGame } from '@/composables/useClockGame'
-import { MAX_SIZE, MIN_SIZE, range } from '@/utils/puzzle'
-
-const SIZES = range(MAX_SIZE - MIN_SIZE + 1).map((i) => MIN_SIZE + i)
+import { pickOrbit } from '@/utils/threeBody'
 
 const game = useClockGame(7)
 const { size, values, path, consumed, current, moves, handTargets, status, hint } = game
 
+const isRulesOpen = ref(false)
+
+// A fresh three-body choreography behind every new puzzle.
+const orbit = ref(pickOrbit(Math.random))
+watch(values, () => (orbit.value = pickOrbit(Math.random, orbit.value)))
+
 function handleKeydown(event: KeyboardEvent) {
-  if (event.ctrlKey || event.metaKey || event.altKey) return
-  const target = event.target as HTMLElement | null
-  if (target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName)) return
+  if (isRulesOpen.value || event.ctrlKey || event.metaKey || event.altKey) return
   const actions: Record<string, () => void> = {
     u: game.undo,
     r: game.reset,
     h: game.showHint,
     n: () => game.newPuzzle(),
+    '?': () => (isRulesOpen.value = true),
   }
   const action = actions[event.key.toLowerCase()]
-  if (action) {
-    event.preventDefault()
-    action()
-  }
+  if (!action) return
+  event.preventDefault()
+  action()
 }
 
 onMounted(() => window.addEventListener('keydown', handleKeydown))
@@ -35,12 +39,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
 </script>
 
 <template>
-  <GameLayout>
-    <template #header>
-      <TitleBlock
-        title="Hands of Time"
-        tagline="Clear every number on the clock by following its hands."
-      />
+  <GameLayout :orbit="orbit">
+    <template #top>
+      <HudTopBar :size="size" @update:size="game.newPuzzle" @help="isRulesOpen = true" />
     </template>
 
     <template #board>
@@ -56,23 +57,25 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
       />
     </template>
 
-    <template #panel>
-      <GamePanel
-        :size="size"
-        :status="status"
-        :progress="path.length"
-        :sizes="SIZES"
-        @update:size="game.newPuzzle"
-        @new-puzzle="game.newPuzzle()"
+    <template #caption>
+      <PromptBanner v-if="status === 'ready'">Choose a starting number</PromptBanner>
+      <PromptBanner v-else-if="status === 'won'" is-victory>Rift sealed!</PromptBanner>
+    </template>
+
+    <template #bottom>
+      <HudBottomBar
+        :can-undo="path.length > 0"
+        :can-reset="path.length > 0"
+        :can-hint="status === 'ready' || status === 'playing'"
         @undo="game.undo"
         @reset="game.reset"
         @hint="game.showHint"
+        @new-puzzle="game.newPuzzle()"
       />
     </template>
 
-    <template #footer>
-      Fan-made remake of the "Hands of Time" temporal rift puzzle from Final Fantasy XIII-2. Not
-      affiliated with Square Enix.
+    <template #overlay>
+      <RulesDialog v-model:open="isRulesOpen" />
     </template>
   </GameLayout>
 </template>

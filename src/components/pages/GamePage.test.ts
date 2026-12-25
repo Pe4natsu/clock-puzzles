@@ -24,6 +24,7 @@ describe('GamePage', () => {
 
     expect(screen.getByRole('group', { name: /solved$/ })).toBeInTheDocument()
     expect(screen.queryByText('Choose a starting number')).not.toBeInTheDocument()
+    expect(screen.getByText('Rift sealed!')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Hint' })).toBeDisabled()
   })
 

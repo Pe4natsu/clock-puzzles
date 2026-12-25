@@ -12,7 +12,7 @@ A browser remake of the **Hands of Time** clock puzzle from the temporal rifts i
 - Used slots stay on the dial and still count when the hands move.
 - Clear every number to win. If both hands point at empty slots, you're stuck.
 
-Keyboard: `Tab` + `Enter` to pick, `U` undo, `R` reset, `H` hint, `N` new puzzle.
+Keyboard: `Tab` + `Enter` to pick, `U` undo, `R` reset, `H` hint, `N` new puzzle, `?` rules.
 
 ## How puzzles are generated
 
@@ -35,12 +35,15 @@ npm run preview    # serve the production build
 ```
 src/
 ├── utils/puzzle.ts           # pure rules: moves, generator, solver (unit tested)
+├── utils/shapes.ts, backdrop.ts  # SVG geometry for sparkles, crystals and the backdrop
+├── utils/threeBody.ts         # periodic three-body orbits behind the clock
 ├── composables/useClockGame.ts   # reactive game state
 ├── styles/                   # design tokens + base styles
 └── components/
-    ├── atoms/        BaseButton, BaseSelect, ClockNode, ClockHand, DialFace
-    ├── molecules/    TitleBlock, ControlBar, RulesCard
-    ├── organisms/    ClockBoard, GamePanel
+    ├── atoms/        BaseButton, IconButton, HudPill, KeyCap, GameIcon, SparkleStar, OrnateFrame,
+    |                 RiftBackdrop, OrbitCanvas, ClockDefs, ClockNode, ClockGem, ClockHand, DialFace
+    ├── molecules/    LocationTitle, SizeStepper, ActionDock, KeyLegend, PromptBanner, RulesDialog
+    ├── organisms/    HudTopBar, ClockBoard, HudBottomBar
     ├── templates/    GameLayout
     └── pages/        GamePage
 ```

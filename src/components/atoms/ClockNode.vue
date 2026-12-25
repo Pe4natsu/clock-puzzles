@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import ClockGem from '@/components/atoms/ClockGem.vue'
+import { diamondPoints, sparklePath } from '@/utils/shapes'
+
 export type ClockNodeState = 'available' | 'blocked' | 'consumed' | 'current'
 
 const props = defineProps<{
@@ -16,6 +19,9 @@ const props = defineProps<{
 const emit = defineEmits<{ select: [] }>()
 
 const isInteractive = computed(() => props.state === 'available')
+
+const frame = computed(() => diamondPoints(props.radius * 1.05, props.radius * 1.28))
+const glint = computed(() => sparklePath(props.radius * 0.55))
 
 function handleActivate() {
   if (isInteractive.value) emit('select')
@@ -34,17 +40,24 @@ function handleActivate() {
     @keydown.enter.prevent="handleActivate"
     @keydown.space.prevent="handleActivate"
   >
-    <circle class="clock-node__halo" :r="radius * 1.4" />
-    <circle class="clock-node__body" :r="radius" />
-    <text
-      v-if="state !== 'consumed'"
-      class="clock-node__value"
-      text-anchor="middle"
-      dominant-baseline="central"
-      :font-size="radius * 1.15"
-    >
-      {{ value }}
-    </text>
+    <circle class="clock-node__glow" :r="radius * 1.9" />
+    <polygon class="clock-node__frame" :points="frame" />
+    <!-- The picked crystal fades away; undo brings it back. -->
+    <Transition name="gem">
+      <ClockGem
+        v-if="state === 'available' || state === 'blocked'"
+        class="clock-node__gem"
+        :radius="radius"
+        :value="value"
+        :is-dim="state === 'blocked'"
+      />
+    </Transition>
+    <path
+      v-if="isHinted"
+      class="clock-node__glint"
+      :d="glint"
+      :transform="`translate(${radius * 0.95} ${-radius * 1.05})`"
+    />
   </g>
 </template>
 
@@ -53,98 +66,99 @@ function handleActivate() {
   outline: none;
 }
 
-.clock-node__halo,
-.clock-node__body {
+.clock-node__glow,
+.clock-node__gem,
+.clock-node__glint {
   transform-box: fill-box;
   transform-origin: center;
+}
+
+.clock-node__glow {
+  fill: url(#glow-cyan);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.clock-node__frame {
+  fill: url(#gold-frame);
+  stroke: #4a3512;
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+}
+
+.clock-node__gem {
+  transition: transform 0.22s var(--ease-out);
+}
+
+.gem-leave-active {
   transition:
-    fill 0.25s var(--ease-out),
-    stroke 0.25s var(--ease-out),
+    opacity 0.5s ease-in,
+    transform 0.5s ease-out;
+}
+.gem-leave-to {
+  opacity: 0;
+  transform: scale(1.6);
+}
+.gem-enter-active {
+  transition:
     opacity 0.25s var(--ease-out),
     transform 0.25s var(--ease-out);
 }
-
-.clock-node__halo {
-  fill: var(--color-accent-soft);
+.gem-enter-from {
   opacity: 0;
+  transform: scale(0.6);
 }
 
-.clock-node__body {
-  fill: #0d1d3d;
-  stroke: var(--color-line-strong);
-  stroke-width: 1.2;
-}
-
-.clock-node__value {
-  font-family: var(--font-display);
-  font-weight: 700;
-  fill: var(--color-text);
-  pointer-events: none;
-  user-select: none;
-  transition: fill 0.25s var(--ease-out);
-}
-
-/* Legal move: glowing cyan, clickable. */
+/* Legal move: a bright cyan crystal. */
 .clock-node--available {
   cursor: pointer;
 }
-.clock-node--available .clock-node__body {
-  fill: #11305a;
-  stroke: var(--color-accent);
-  stroke-width: 1.6;
+.clock-node--available .clock-node__glow {
+  opacity: 1;
 }
-.clock-node--available .clock-node__halo {
-  opacity: 0.8;
+.clock-node--available:hover .clock-node__gem,
+.clock-node--available:focus-visible .clock-node__gem {
+  transform: scale(1.14);
 }
-.clock-node--available:hover .clock-node__body,
-.clock-node--available:focus-visible .clock-node__body {
-  transform: scale(1.12);
-  fill: #164274;
+.clock-node--available:focus-visible .clock-node__frame {
+  stroke: var(--gold-light);
+  stroke-width: 1.2;
 }
-.clock-node--available:focus-visible .clock-node__halo {
-  fill: var(--color-gold-soft);
+
+/* Used: an empty gold setting. The slot the hands leapt from glows violet. */
+.clock-node--consumed .clock-node__frame,
+.clock-node--current .clock-node__frame {
+  fill: rgba(10, 6, 40, 0.55);
+  stroke: rgba(230, 196, 119, 0.55);
+  stroke-width: 0.8;
+}
+.clock-node--current .clock-node__frame {
+  stroke: rgba(214, 190, 255, 0.95);
+}
+.clock-node--current .clock-node__glow {
+  fill: url(#glow-violet);
   opacity: 1;
 }
 
-/* Present but not reachable right now. */
-.clock-node--blocked .clock-node__value {
-  fill: var(--color-text-muted);
-}
-
-/* Already used: an empty socket that still occupies its slot. */
-.clock-node--consumed .clock-node__body {
-  fill: transparent;
-  stroke: var(--color-line);
-  stroke-dasharray: 2 2.5;
-}
-
-/* The slot the hands are jumping from. */
-.clock-node--current .clock-node__body {
-  fill: #2e2711;
-  stroke: var(--color-gold);
-  stroke-width: 1.6;
-}
-.clock-node--current .clock-node__value {
-  fill: var(--color-gold);
-}
-
-/* Hint: pulsing gold halo. */
-.clock-node--hinted .clock-node__halo {
-  fill: var(--color-gold-soft);
+/* Hint: golden light and a twinkling glint. */
+.clock-node--hinted .clock-node__glow {
+  fill: url(#glow-gold);
   opacity: 1;
-  animation: hint-pulse 1.1s ease-in-out infinite;
 }
-.clock-node--hinted .clock-node__body {
-  stroke: var(--color-gold);
+.clock-node__glint {
+  fill: var(--gold-light);
+  animation: glint 1.2s ease-in-out infinite;
 }
 
-@keyframes hint-pulse {
+@keyframes glint {
   0%,
   100% {
-    transform: scale(1);
+    opacity: 0.4;
+    scale: 0.6;
   }
   50% {
-    transform: scale(1.3);
+    opacity: 1;
+    scale: 1.15;
   }
 }
 </style>
