@@ -1,46 +1,58 @@
-# Getting Started with Create React App
+# Hands of Time: Clock Puzzle
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A browser remake of the **Hands of Time** clock puzzle from the temporal rifts in _Final Fantasy XIII-2_, built with Vue 3, Vite and TypeScript.
 
-## Available Scripts
+**Play:** https://lemillionx.github.io/clock-puzzles/
 
-In the project directory, you can run:
+## Rules
 
-### `npm start`
+- N numbers (5 to 13) sit around a clock face.
+- Pick any number to start. It disappears, and the two hands point that many slots clockwise and counter-clockwise.
+- Your next pick must be a number one of the hands points at.
+- Used slots stay on the dial and still count when the hands move.
+- Clear every number to win. If both hands point at empty slots, you're stuck.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Keyboard: `Tab` + `Enter` to pick, `U` undo, `R` reset, `H` hint, `N` new puzzle.
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## How puzzles are generated
 
-### `npm test`
+Every puzzle can be solved. The generator shuffles the slots into a solve order, then labels each slot with the shortest distance to the next slot in that order, so the values always fall in `1..floor(N/2)`. It builds several candidates and keeps the one with the fewest solutions, so puzzles are less open-ended. Hints come from a depth-first solver that works from your current position.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Development
 
-### `npm run build`
+```bash
+npm install
+npm run dev        # local dev server
+npm run lint       # ESLint (vue, a11y, import order, no-cycle)
+npm run format     # Prettier
+npm test           # unit + component tests (Vitest, Testing Library)
+npm run build      # type-check and production build into dist/
+npm run preview    # serve the production build
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Project structure (atomic design)
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```
+src/
+├── utils/puzzle.ts           # pure rules: moves, generator, solver (unit tested)
+├── composables/useClockGame.ts   # reactive game state
+├── styles/                   # design tokens + base styles
+└── components/
+    ├── atoms/        BaseButton, BaseSelect, ClockNode, ClockHand, DialFace
+    ├── molecules/    TitleBlock, ControlBar, StatusPanel, RulesCard
+    ├── organisms/    ClockBoard, GamePanel
+    ├── templates/    GameLayout
+    └── pages/        GamePage
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Deployment
 
-### `npm run eject`
+Each push to `main` runs [.github/workflows/deploy.yml](.github/workflows/deploy.yml), which lints, tests, builds and publishes `dist/` to GitHub Pages.
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+One-time setup: in the repository, go to **Settings > Pages > Build and deployment > Source** and choose **GitHub Actions**.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+If you rename the repository, update `base` in [vite.config.ts](vite.config.ts) to match.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+---
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+Fan project. Not affiliated with Square Enix.
