@@ -1,38 +1,49 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import StableText from '@/components/atoms/StableText.vue'
-import PromptBanner from '@/components/molecules/PromptBanner.vue'
 import RulesDialog from '@/components/molecules/RulesDialog.vue'
 import ClockBoard from '@/components/organisms/ClockBoard.vue'
 import HudBottomBar from '@/components/organisms/HudBottomBar.vue'
 import HudTopBar from '@/components/organisms/HudTopBar.vue'
 import GameLayout from '@/components/templates/GameLayout.vue'
-import { useClockGame } from '@/composables/useClockGame'
+import type { ClockGame, GameStatus } from '@/composables/useClockGame'
+import type { GameAction } from '@/types/game'
 import { pickOrbit } from '@/utils/threeBody'
 
-const game = useClockGame(7)
-const { size, values, path, consumed, current, moves, handTargets, status, hint } = game
+/** Shared screen of every mode: HUD, board, shortcuts and rules. Modes fill the slots. */
+const props = defineProps<{
+  game: ClockGame
+  actions: readonly GameAction[]
+  /** Freezes the board as a dead end, e.g. when the streak timer runs out. */
+  isLocked?: boolean
+}>()
+
+const { values, consumed, current, handTargets, hint } = props.game
 
 const isRulesOpen = ref(false)
+
+const moves = computed(() => (props.isLocked ? [] : props.game.moves.value))
+const status = computed<GameStatus>(() => (props.isLocked ? 'lost' : props.game.status.value))
 
 // A fresh three-body choreography behind every new puzzle.
 const orbit = ref(pickOrbit(Math.random))
 watch(values, () => (orbit.value = pickOrbit(Math.random, orbit.value)))
 
+function handleSelect(slot: number) {
+  if (!props.isLocked) props.game.select(slot)
+}
+
 function handleKeydown(event: KeyboardEvent) {
   if (isRulesOpen.value || event.ctrlKey || event.metaKey || event.altKey) return
-  const actions: Record<string, () => void> = {
-    u: game.undo,
-    r: game.reset,
-    h: game.showHint,
-    n: () => game.newPuzzle(),
-    '?': () => (isRulesOpen.value = true),
+  if (event.key === '?') {
+    event.preventDefault()
+    isRulesOpen.value = true
+    return
   }
-  const action = actions[event.key.toLowerCase()]
-  if (!action) return
+  const action = props.actions.find((a) => a.key === event.key.toLowerCase())
+  if (!action || action.isDisabled) return
   event.preventDefault()
-  action()
+  action.run()
 }
 
 onMounted(() => window.addEventListener('keydown', handleKeydown))
@@ -42,7 +53,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
 <template>
   <GameLayout :orbit="orbit">
     <template #top>
-      <HudTopBar :size="size" @update:size="game.newPuzzle" @help="isRulesOpen = true" />
+      <HudTopBar @help="isRulesOpen = true">
+        <template #subtitle><slot name="subtitle" /></template>
+        <template #stats><slot name="stats" /></template>
+      </HudTopBar>
     </template>
 
     <template #board>
@@ -52,31 +66,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
         :current="current"
         :moves="moves"
         :hand-targets="handTargets"
-        :hint="hint"
+        :hint="isLocked ? null : hint"
         :status="status"
-        @select="game.select"
+        @select="handleSelect"
       />
     </template>
 
     <template #caption>
-      <PromptBanner v-if="status === 'ready'">
-        <StableText is-centered :pick="(m) => m.prompt.start" />
-      </PromptBanner>
-      <PromptBanner v-else-if="status === 'won'" is-victory>
-        <StableText is-centered :pick="(m) => m.prompt.won" />
-      </PromptBanner>
+      <slot name="caption" />
     </template>
 
     <template #bottom>
-      <HudBottomBar
-        :can-undo="path.length > 0"
-        :can-reset="path.length > 0"
-        :can-hint="status === 'ready' || status === 'playing'"
-        @undo="game.undo"
-        @reset="game.reset"
-        @hint="game.showHint"
-        @new-puzzle="game.newPuzzle()"
-      />
+      <HudBottomBar :actions="actions" />
     </template>
 
     <template #overlay>

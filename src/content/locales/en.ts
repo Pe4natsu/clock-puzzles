@@ -11,9 +11,50 @@ export const en = {
   },
   header: {
     title: 'Hands of Time',
-    subtitle: 'Temporal rift',
     help: 'How to play?',
     languageSwitch: 'Language',
+  },
+  menu: {
+    home: 'Main menu',
+    modes: 'Game modes',
+  },
+  modes: {
+    daily: {
+      name: 'Daily Challenge',
+      description:
+        'Five puzzles, from 5 to 9 crystals. New ones every day, the same for everyone. No hint, no undo.',
+    },
+    streak: {
+      name: 'Streak',
+      description:
+        'Climb from 5 to 13 crystals against the clock. No hint, no undo: a reset deals a new puzzle.',
+    },
+    casual: {
+      name: 'Casual',
+      description: 'Any clock size, at your own pace, with hints and undo.',
+    },
+  },
+  home: {
+    tagline: 'Choose your trial',
+    daily: (solved: number, total: number) => `${solved}/${total} sealed today`,
+    streakBest: (best: number) => (best > 0 ? `Best run: ${best} crystals` : 'No run yet'),
+    streakRun: (size: number) => `Run in progress: ${size} crystals`,
+    casual: (size: number) => `Last clock: ${size} crystals`,
+  },
+  daily: {
+    progress: 'Daily puzzles',
+    pip: (index: number, size: number, isSolved: boolean) =>
+      `Puzzle ${index}, ${size} crystals${isSolved ? ', sealed' : ''}`,
+    complete: 'All five rifts sealed!',
+    stuck: 'Dead end. Reset to try again',
+  },
+  streak: {
+    timer: 'Time left',
+    levels: 'Streak progress',
+    pip: (size: number, isCleared: boolean) => `${size} crystals${isCleared ? ', cleared' : ''}`,
+    stuck: 'Dead end. Reset for a new puzzle',
+    timeUp: (size: number) => `Time is up at ${size} crystals!`,
+    complete: 'Streak complete!',
   },
   size: {
     group: 'Clock size',
@@ -26,6 +67,8 @@ export const en = {
     reset: 'Reset',
     hint: 'Hint',
     newPuzzle: 'New puzzle',
+    next: 'Next',
+    newRun: 'New run',
     rules: 'Rules',
     shortcuts: 'Keyboard shortcuts',
   },

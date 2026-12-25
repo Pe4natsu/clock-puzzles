@@ -1,25 +1,19 @@
-import { computed, ref, shallowRef } from 'vue'
+import { computed, type MaybeRefOrGetter, ref, toValue } from 'vue'
 
-import {
-  findSolution,
-  generatePuzzle,
-  jumpTargets,
-  legalMoves,
-  type Puzzle,
-  type Random,
-} from '@/utils/puzzle'
+import { findSolution, jumpTargets, legalMoves, type Puzzle } from '@/utils/puzzle'
 
 export type GameStatus = 'ready' | 'playing' | 'won' | 'lost'
 
-/** Reactive game state for one clock puzzle session. */
-export function useClockGame(initialSize = 7, random: Random = Math.random) {
-  const size = ref(initialSize)
-  const puzzle = shallowRef<Puzzle>(generatePuzzle(initialSize, random))
+/**
+ * Reactive play state for one clock puzzle. The puzzle comes from the caller (a mode page);
+ * when the caller switches puzzles it also calls `reset` or `load`.
+ */
+export function useClockGame(puzzle: MaybeRefOrGetter<Puzzle>) {
   /** Slots consumed so far, in selection order. */
   const path = ref<number[]>([])
   const hint = ref<number | null>(null)
 
-  const values = computed(() => puzzle.value.values)
+  const values = computed(() => toValue(puzzle).values)
   const total = computed(() => values.value.length)
   const consumed = computed(() => {
     const flags = values.value.map(() => false)
@@ -57,10 +51,12 @@ export function useClockGame(initialSize = 7, random: Random = Math.random) {
     hint.value = null
   }
 
-  function newPuzzle(nextSize = size.value) {
-    size.value = nextSize
-    puzzle.value = generatePuzzle(nextSize, random)
+  /** Replays a saved path, stopping at the first move that is not legal for this puzzle. */
+  function load(saved: readonly number[]) {
     reset()
+    for (const slot of saved) {
+      if (!select(slot)) break
+    }
   }
 
   /** Highlights the next slot of a winning line from the current position. */
@@ -70,7 +66,6 @@ export function useClockGame(initialSize = 7, random: Random = Math.random) {
   }
 
   return {
-    size,
     values,
     total,
     path,
@@ -83,7 +78,9 @@ export function useClockGame(initialSize = 7, random: Random = Math.random) {
     select,
     undo,
     reset,
-    newPuzzle,
+    load,
     showHint,
   }
 }
+
+export type ClockGame = ReturnType<typeof useClockGame>

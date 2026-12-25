@@ -10,9 +10,51 @@ export const fr: Messages = {
   },
   header: {
     title: 'Les Aiguilles du temps',
-    subtitle: 'Faille temporelle',
     help: 'Comment jouer ?',
     languageSwitch: 'Langue',
+  },
+  menu: {
+    home: 'Menu principal',
+    modes: 'Modes de jeu',
+  },
+  modes: {
+    daily: {
+      name: 'Défi du jour',
+      description:
+        'Cinq énigmes, de 5 à 9 cristaux. Nouvelles chaque jour, les mêmes pour tous. Sans indice ni annulation.',
+    },
+    streak: {
+      name: 'Série',
+      description:
+        'Grimpez de 5 à 13 cristaux contre la montre. Sans indice ni annulation\u00a0: recommencer donne une nouvelle énigme.',
+    },
+    casual: {
+      name: 'Libre',
+      description: "Toutes les tailles d'horloge, à votre rythme, avec indices et annulation.",
+    },
+  },
+  home: {
+    tagline: 'Choisissez votre épreuve',
+    daily: (solved, total) => `${solved}/${total} scellées aujourd'hui`,
+    streakBest: (best) =>
+      best > 0 ? `Meilleure série\u00a0: ${best} cristaux` : "Aucune série pour l'instant",
+    streakRun: (size) => `Série en cours\u00a0: ${size} cristaux`,
+    casual: (size) => `Dernière horloge\u00a0: ${size} cristaux`,
+  },
+  daily: {
+    progress: 'Énigmes du jour',
+    pip: (index, size, isSolved) =>
+      `Énigme ${index}, ${size} cristaux${isSolved ? ', scellée' : ''}`,
+    complete: 'Les cinq failles sont scellées\u00a0!',
+    stuck: 'Impasse. Recommencez pour réessayer',
+  },
+  streak: {
+    timer: 'Temps restant',
+    levels: 'Progression de la série',
+    pip: (size, isCleared) => `${size} cristaux${isCleared ? ', réussi' : ''}`,
+    stuck: 'Impasse. Recommencez pour une nouvelle énigme',
+    timeUp: (size) => `Temps écoulé à ${size} cristaux\u00a0!`,
+    complete: 'Série terminée\u00a0!',
   },
   size: {
     group: "Taille de l'horloge",
@@ -25,6 +67,8 @@ export const fr: Messages = {
     reset: 'Recommencer',
     hint: 'Indice',
     newPuzzle: 'Nouvelle énigme',
+    next: 'Suivante',
+    newRun: 'Nouvelle série',
     rules: 'Règles',
     shortcuts: 'Raccourcis clavier',
   },

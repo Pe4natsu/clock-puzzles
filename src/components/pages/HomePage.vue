@@ -1,0 +1,132 @@
+<script setup lang="ts">
+import RiftBackdrop from '@/components/atoms/RiftBackdrop.vue'
+import StableText from '@/components/atoms/StableText.vue'
+import LanguageSwitch from '@/components/molecules/LanguageSwitch.vue'
+import LocationTitle from '@/components/molecules/LocationTitle.vue'
+import ModeCard from '@/components/molecules/ModeCard.vue'
+import { useI18n } from '@/composables/useI18n'
+import { DAILY_SIZES, dateKey, STREAK_SIZES } from '@/utils/modes'
+import { loadCasual, loadDaily, loadStreak, loadStreakBest } from '@/utils/progress'
+import { pickOrbit } from '@/utils/threeBody'
+
+const { t } = useI18n()
+
+const orbit = pickOrbit(Math.random)
+
+const dailySolved = loadDaily(dateKey())?.solved.filter(Boolean).length ?? 0
+const streak = loadStreak()
+const streakSize = streak?.status === 'playing' ? STREAK_SIZES[streak.level] : undefined
+const streakBest = loadStreakBest()
+const casual = loadCasual()
+</script>
+
+<template>
+  <div class="home-page">
+    <RiftBackdrop :orbit="orbit" />
+    <header class="home-page__top">
+      <LanguageSwitch />
+    </header>
+
+    <main class="home-page__main">
+      <LocationTitle class="home-page__title">
+        <StableText :pick="(m) => m.header.title" />
+        <template #subtitle><StableText :pick="(m) => m.home.tagline" /></template>
+      </LocationTitle>
+
+      <nav :aria-label="t.menu.modes">
+        <ul class="home-page__modes">
+          <li>
+            <ModeCard to="/daily" icon="calendar" :is-done="dailySolved === DAILY_SIZES.length">
+              <template #title>
+                <StableText is-centered :pick="(m) => m.modes.daily.name" />
+              </template>
+              <StableText is-centered :pick="(m) => m.modes.daily.description" />
+              <template #status>
+                <StableText :pick="(m) => m.home.daily(dailySolved, DAILY_SIZES.length)" />
+              </template>
+            </ModeCard>
+          </li>
+          <li>
+            <ModeCard to="/streak" icon="flame">
+              <template #title>
+                <StableText is-centered :pick="(m) => m.modes.streak.name" />
+              </template>
+              <StableText is-centered :pick="(m) => m.modes.streak.description" />
+              <template #status>
+                <StableText
+                  is-centered
+                  :pick="
+                    (m) =>
+                      streakSize ? m.home.streakRun(streakSize) : m.home.streakBest(streakBest)
+                  "
+                />
+              </template>
+            </ModeCard>
+          </li>
+          <li>
+            <ModeCard to="/casual" icon="hourglass">
+              <template #title>
+                <StableText is-centered :pick="(m) => m.modes.casual.name" />
+              </template>
+              <StableText is-centered :pick="(m) => m.modes.casual.description" />
+              <template v-if="casual" #status>
+                <StableText is-centered :pick="(m) => m.home.casual(casual?.size ?? 0)" />
+              </template>
+            </ModeCard>
+          </li>
+        </ul>
+      </nav>
+    </main>
+
+    <footer class="home-page__credit">
+      <StableText is-centered :pick="(m) => m.credit" />
+    </footer>
+  </div>
+</template>
+
+<style scoped>
+.home-page {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 20px;
+  min-height: 100dvh;
+  padding: clamp(14px, 2.4vw, 28px) max(16px, 3vw);
+  isolation: isolate;
+}
+
+.home-page__top {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.home-page__main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 6vh, 56px);
+}
+
+.home-page__title :deep(h1) {
+  font-size: clamp(2rem, 6vw, 3.4rem);
+}
+
+.home-page__modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: clamp(14px, 2.4vw, 26px);
+  width: min(100%, 980px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-page__credit {
+  max-width: 60ch;
+  margin: 0 auto;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+</style>

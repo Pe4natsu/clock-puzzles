@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { type RouteLocationRaw, RouterLink } from 'vue-router'
+
 withDefaults(
   defineProps<{
     label: string
@@ -6,14 +8,18 @@ withDefaults(
     size?: 'md' | 'sm'
     /** Show the label on a ribbon under the medallion; otherwise it is only the accessible name. */
     hasRibbon?: boolean
+    /** Renders a navigation link instead of a button. */
+    to?: RouteLocationRaw
   }>(),
-  { variant: 'default', size: 'md', hasRibbon: true },
+  { variant: 'default', size: 'md', hasRibbon: true, to: undefined },
 )
 </script>
 
 <template>
-  <button
-    type="button"
+  <component
+    :is="to ? RouterLink : 'button'"
+    :to="to"
+    :type="to ? undefined : 'button'"
     class="icon-button"
     :class="[`icon-button--${variant}`, `icon-button--${size}`]"
     :aria-label="hasRibbon ? undefined : label"
@@ -24,7 +30,7 @@ withDefaults(
     <span v-if="hasRibbon" class="icon-button__ribbon">
       <slot name="ribbon">{{ label }}</slot>
     </span>
-  </button>
+  </component>
 </template>
 
 <style scoped>
@@ -39,6 +45,7 @@ withDefaults(
   border: 0;
   background: none;
   color: var(--gold-light);
+  text-decoration: none;
   cursor: pointer;
 }
 

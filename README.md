@@ -12,7 +12,19 @@ A browser remake of the **Hands of Time** clock puzzle from the temporal rifts i
 - Used slots stay on the dial and still count when the hands move.
 - Clear every number to win. If both hands point at empty slots, you're stuck.
 
-Keyboard: `Tab` + `Enter` to pick, `U` undo, `R` reset, `H` hint, `N` new puzzle, `?` rules.
+Keyboard: `Tab` + `Enter` to pick, `?` rules; each mode lists its other keys at the bottom of the screen.
+
+## Game modes
+
+The home page offers three modes. Each one has its own URL, and progress is saved in the browser, so a session resumes after a reload or a later visit.
+
+| Mode | URL | Rules |
+| --- | --- | --- |
+| Daily Challenge | `#/daily/YYYY-MM-DD` | Five puzzles, 5 to 9 crystals, built from the date: the same for everyone on a given day (local calendar day). No hint, no undo; Reset restarts the same puzzle as often as needed. |
+| Streak | `#/streak/<seed>` | One puzzle per size from 5 to 13 crystals, each with a countdown (10 s per crystal). No hint, no undo; Reset deals a new puzzle of the same size while the clock keeps running. The run ends when time is up. The timer pauses when the tab is hidden or the page is left. |
+| Casual | `#/casual/<size>/<seed>` | Any size, with hints, undo and reset. A puzzle URL can be shared to play the same clock. |
+
+`#/daily`, `#/streak` and `#/casual` open the saved session, or start a new one.
 
 ## How puzzles are generated
 
@@ -30,6 +42,8 @@ npm run build      # type-check and production build into dist/
 npm run preview    # serve the production build
 ```
 
+While `npm run dev` runs, `#/dev/daily-complete` replays the last move of a daily challenge (four puzzles sealed, one move left), with a Replay button, to tune the completion screen. This route is not in production builds.
+
 ## Project structure (atomic design)
 
 ```
@@ -37,17 +51,22 @@ src/
 ├── utils/puzzle.ts           # pure rules: moves, generator, solver (unit tested)
 ├── utils/shapes.ts, backdrop.ts, handShape.ts  # SVG geometry: sparkles, crystals, hands, backdrop
 ├── utils/threeBody.ts         # periodic three-body orbits behind the clock
-├── composables/useClockGame.ts   # reactive game state
+├── utils/modes.ts             # mode rules and seeded puzzles (daily, streak, casual)
+├── utils/progress.ts, storage.ts  # saved sessions, validated on load
+├── router/index.ts            # hash routes, one per mode
+├── composables/useClockGame.ts   # reactive game state for one puzzle
+├── composables/useCountdown.ts   # streak timer, paused while hidden
 ├── composables/useI18n.ts       # current language, shared app-wide
 ├── content/locales/             # one file of UI strings per language
 ├── styles/                   # design tokens + base styles
 └── components/
     ├── atoms/        BaseButton, IconButton, HudPill, KeyCap, GameIcon, SparkleStar, OrnateFrame,
     |                 RiftBackdrop, OrbitCanvas, ClockDefs, ClockNode, ClockGem, ClockHand, DialFace, StableText
-    ├── molecules/    LocationTitle, SizeStepper, LanguageSwitch, ActionDock, KeyLegend, PromptBanner, RulesDialog
+    ├── molecules/    LocationTitle, SizeStepper, LanguageSwitch, ActionDock, KeyLegend, PromptBanner, RulesDialog,
+    |                 ModeCard, ProgressPips, CountdownPill
     ├── organisms/    HudTopBar, ClockBoard, HudBottomBar
-    ├── templates/    GameLayout
-    └── pages/        GamePage
+    ├── templates/    GameLayout, GameScreen (shared screen of every mode)
+    └── pages/        HomePage, CasualPage, DailyPage, StreakPage
 ```
 
 ## Translations

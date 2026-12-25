@@ -1,23 +1,25 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import KeyCap from '@/components/atoms/KeyCap.vue'
 import StableText from '@/components/atoms/StableText.vue'
 import { useI18n } from '@/composables/useI18n'
 import type { Messages } from '@/content/locales'
+import type { GameAction } from '@/types/game'
+
+const props = defineProps<{ actions: readonly GameAction[] }>()
 
 const { t } = useI18n()
 
-const KEYS: [key: string, pick: (m: Messages) => string][] = [
-  ['U', (m) => m.actions.undo],
-  ['R', (m) => m.actions.reset],
-  ['H', (m) => m.actions.hint],
-  ['N', (m) => m.actions.newPuzzle],
+const keys = computed<[key: string, pick: (m: Messages) => string][]>(() => [
+  ...props.actions.map((a): [string, (m: Messages) => string] => [a.key.toUpperCase(), a.pick]),
   ['?', (m) => m.actions.rules],
-]
+])
 </script>
 
 <template>
   <ul class="key-legend" :aria-label="t.actions.shortcuts">
-    <li v-for="[key, pick] in KEYS" :key="key" class="key-legend__item">
+    <li v-for="[key, pick] in keys" :key="key" class="key-legend__item">
       <KeyCap>{{ key }}</KeyCap>
       <StableText :pick="pick" />
     </li>

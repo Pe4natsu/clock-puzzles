@@ -3,19 +3,9 @@ import GameIcon from '@/components/atoms/GameIcon.vue'
 import IconButton from '@/components/atoms/IconButton.vue'
 import StableText from '@/components/atoms/StableText.vue'
 import { useI18n } from '@/composables/useI18n'
+import type { GameAction } from '@/types/game'
 
-defineProps<{
-  canUndo: boolean
-  canReset: boolean
-  canHint: boolean
-}>()
-
-const emit = defineEmits<{
-  undo: []
-  reset: []
-  hint: []
-  newPuzzle: []
-}>()
+defineProps<{ actions: readonly GameAction[] }>()
 
 const { t } = useI18n()
 </script>
@@ -23,40 +13,16 @@ const { t } = useI18n()
 <template>
   <div class="action-dock">
     <IconButton
-      :label="t.actions.undo"
-      :title="`${t.actions.undo} (U)`"
-      :disabled="!canUndo"
-      @click="emit('undo')"
+      v-for="action in actions"
+      :key="action.key"
+      :label="action.pick(t)"
+      :title="`${action.pick(t)} (${action.key.toUpperCase()})`"
+      :variant="action.isAccent ? 'accent' : 'default'"
+      :disabled="action.isDisabled"
+      @click="action.run()"
     >
-      <GameIcon name="undo" />
-      <template #ribbon><StableText is-centered :pick="(m) => m.actions.undo" /></template>
-    </IconButton>
-    <IconButton
-      :label="t.actions.reset"
-      :title="`${t.actions.reset} (R)`"
-      :disabled="!canReset"
-      @click="emit('reset')"
-    >
-      <GameIcon name="reset" />
-      <template #ribbon><StableText is-centered :pick="(m) => m.actions.reset" /></template>
-    </IconButton>
-    <IconButton
-      :label="t.actions.hint"
-      :title="`${t.actions.hint} (H)`"
-      :disabled="!canHint"
-      @click="emit('hint')"
-    >
-      <GameIcon name="hint" />
-      <template #ribbon><StableText is-centered :pick="(m) => m.actions.hint" /></template>
-    </IconButton>
-    <IconButton
-      :label="t.actions.newPuzzle"
-      :title="`${t.actions.newPuzzle} (N)`"
-      variant="accent"
-      @click="emit('newPuzzle')"
-    >
-      <GameIcon name="hourglass" />
-      <template #ribbon><StableText is-centered :pick="(m) => m.actions.newPuzzle" /></template>
+      <GameIcon :name="action.icon" />
+      <template #ribbon><StableText is-centered :pick="action.pick" /></template>
     </IconButton>
   </div>
 </template>

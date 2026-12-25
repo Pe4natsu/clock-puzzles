@@ -2,36 +2,18 @@
 import StableText from '@/components/atoms/StableText.vue'
 import ActionDock from '@/components/molecules/ActionDock.vue'
 import KeyLegend from '@/components/molecules/KeyLegend.vue'
+import type { GameAction } from '@/types/game'
 
-defineProps<{
-  canUndo: boolean
-  canReset: boolean
-  canHint: boolean
-}>()
-
-const emit = defineEmits<{
-  undo: []
-  reset: []
-  hint: []
-  newPuzzle: []
-}>()
+defineProps<{ actions: readonly GameAction[] }>()
 </script>
 
 <template>
   <div class="hud-bottom-bar">
     <div class="hud-bottom-bar__info">
-      <KeyLegend class="hud-bottom-bar__keys" />
+      <KeyLegend class="hud-bottom-bar__keys" :actions="actions" />
       <p class="hud-bottom-bar__credit"><StableText :pick="(m) => m.credit" /></p>
     </div>
-    <ActionDock
-      :can-undo="canUndo"
-      :can-reset="canReset"
-      :can-hint="canHint"
-      @undo="emit('undo')"
-      @reset="emit('reset')"
-      @hint="emit('hint')"
-      @new-puzzle="emit('newPuzzle')"
-    />
+    <ActionDock :actions="actions" />
   </div>
 </template>
 

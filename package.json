@@ -15,7 +15,8 @@
   },
   "dependencies": {
     "@fontsource/nunito": "^5.3.1",
-    "vue": "^3.5.48"
+    "vue": "^3.5.48",
+    "vue-router": "^4.6.5"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^8.0.0",
