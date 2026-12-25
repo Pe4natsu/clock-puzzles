@@ -115,6 +115,7 @@ const boardLabel = computed(
       :length="handLength"
       :is-visible="hand.isVisible"
       :is-blocked="hand.isBlocked"
+      :is-counter-clockwise="hand.key === 'ccw'"
     />
 
     <g class="clock-board__hub" aria-hidden="true">

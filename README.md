@@ -7,7 +7,7 @@ A browser remake of the **Hands of Time** clock puzzle from the temporal rifts i
 ## Rules
 
 - N numbers (5 to 13) sit around a clock face.
-- Pick any number to start. It disappears, and the two hands point that many slots clockwise and counter-clockwise.
+- Pick any number to start. It disappears, and the two hands point that many slots away: the gold hand clockwise, the silver hand counter-clockwise.
 - Your next pick must be a number one of the hands points at.
 - Used slots stay on the dial and still count when the hands move.
 - Clear every number to win. If both hands point at empty slots, you're stuck.
@@ -35,7 +35,7 @@ npm run preview    # serve the production build
 ```
 src/
 ├── utils/puzzle.ts           # pure rules: moves, generator, solver (unit tested)
-├── utils/shapes.ts, backdrop.ts  # SVG geometry for sparkles, crystals and the backdrop
+├── utils/shapes.ts, backdrop.ts, handShape.ts  # SVG geometry: sparkles, crystals, hands, backdrop
 ├── utils/threeBody.ts         # periodic three-body orbits behind the clock
 ├── composables/useClockGame.ts   # reactive game state
 ├── styles/                   # design tokens + base styles

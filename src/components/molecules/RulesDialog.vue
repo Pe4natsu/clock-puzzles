@@ -32,8 +32,9 @@ function handleClose() {
       <ol class="rules-dialog__list">
         <li>Select any crystal on the clock to start. It shatters once used.</li>
         <li>
-          Its number tells the two hands how far to move: that many settings <em>clockwise</em> and
-          that many <em>counter-clockwise</em>.
+          Its number tells the two hands how far to move: the
+          <em class="rules-dialog__cw">gold hand</em> turns that many settings clockwise, the
+          <em class="rules-dialog__ccw">silver hand</em> that many counter-clockwise.
         </li>
         <li>Your next pick must be one of the crystals the hands point at.</li>
         <li>Empty settings still count when the hands move. The clock never shrinks.</li>
@@ -93,7 +94,14 @@ function handleClose() {
 .rules-dialog__list em {
   font-style: normal;
   font-weight: 800;
-  color: var(--crystal);
+}
+
+.rules-dialog__cw {
+  color: var(--gold);
+}
+
+.rules-dialog__ccw {
+  color: #c4dcf6;
 }
 
 .rules-dialog__actions {

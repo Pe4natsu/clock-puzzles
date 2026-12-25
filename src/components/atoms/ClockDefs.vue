@@ -12,6 +12,11 @@
       <stop offset="0.5" stop-color="#e6c477" />
       <stop offset="1" stop-color="#9a7430" />
     </linearGradient>
+    <linearGradient id="hand-silver" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f6fbff" />
+      <stop offset="0.5" stop-color="#aac6e6" />
+      <stop offset="1" stop-color="#5a7aa6" />
+    </linearGradient>
     <radialGradient id="hub-gold" cx="0.35" cy="0.3" r="0.75">
       <stop offset="0" stop-color="#fff4d1" />
       <stop offset="0.55" stop-color="#d6ae5e" />
