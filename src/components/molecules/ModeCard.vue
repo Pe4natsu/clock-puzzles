@@ -131,4 +131,52 @@ defineProps<{ to: RouteLocationRaw; icon: GameIconName; isDone?: boolean }>()
   font: 800 0.85rem/1.3 var(--font-body);
   color: var(--text);
 }
+
+/* Phones: a compact row (icon beside the text) so the three modes fit without scrolling. */
+@media (max-width: 600px) {
+  .mode-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'icon title'
+      'icon description'
+      'icon status';
+    align-items: center;
+    justify-items: start;
+    gap: 3px 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    text-align: left;
+  }
+
+  .mode-card:hover,
+  .mode-card:focus-visible {
+    transform: none;
+  }
+
+  .mode-card__medallion {
+    grid-area: icon;
+    width: 50px;
+    height: 50px;
+    font-size: 0.95rem;
+  }
+
+  .mode-card__title {
+    grid-area: title;
+    font-size: 1.2rem;
+  }
+
+  .mode-card__description {
+    grid-area: description;
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+
+  .mode-card__status {
+    grid-area: status;
+    margin-top: 3px;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+  }
+}
 </style>

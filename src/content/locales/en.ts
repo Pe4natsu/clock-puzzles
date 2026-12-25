@@ -22,12 +22,12 @@ export const en = {
     daily: {
       name: 'Daily Challenge',
       description:
-        'Five puzzles, from 5 to 9 crystals. New ones every day, the same for everyone. No hint, no undo.',
+        'Five puzzles that change every day. No hint, no undo.',
     },
     streak: {
       name: 'Streak',
       description:
-        'Climb from 5 to 13 crystals against the clock. No hint, no undo: a reset deals a new puzzle.',
+        'Run against the clock. No hint, no undo: a reset deals a new puzzle.',
     },
     casual: {
       name: 'Casual',

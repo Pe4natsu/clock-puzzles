@@ -21,12 +21,12 @@ export const fr: Messages = {
     daily: {
       name: 'Défi du jour',
       description:
-        'Cinq énigmes, de 5 à 9 cristaux. Nouvelles chaque jour, les mêmes pour tous. Sans indice ni annulation.',
+        'Cinq énigmes quotidiennes. Sans indice ni annulation.',
     },
     streak: {
       name: 'Série',
       description:
-        'Grimpez de 5 à 13 cristaux contre la montre. Sans indice ni annulation\u00a0: recommencer donne une nouvelle énigme.',
+        'Jouez contre la montre. Sans indice ni annulation\u00a0: recommencer donne une nouvelle énigme.',
     },
     casual: {
       name: 'Libre',

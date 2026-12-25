@@ -151,4 +151,26 @@ if (isFromFinale) window.history.replaceState({ ...window.history.state, fromFin
   color: var(--text-muted);
   text-align: center;
 }
+
+@media (max-width: 600px) {
+  .home-page {
+    gap: 10px;
+  }
+
+  .home-page__main {
+    gap: 18px;
+  }
+
+  .home-page__title :deep(h1) {
+    font-size: 1.9rem;
+  }
+
+  .home-page__modes {
+    gap: 10px;
+  }
+
+  .home-page__credit {
+    font-size: 0.7rem;
+  }
+}
 </style>
