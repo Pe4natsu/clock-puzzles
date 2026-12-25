@@ -39,7 +39,7 @@ src/
 ├── styles/                   # design tokens + base styles
 └── components/
     ├── atoms/        BaseButton, BaseSelect, ClockNode, ClockHand, DialFace
-    ├── molecules/    TitleBlock, ControlBar, StatusPanel, RulesCard
+    ├── molecules/    TitleBlock, ControlBar, RulesCard
     ├── organisms/    ClockBoard, GamePanel
     ├── templates/    GameLayout
     └── pages/        GamePage

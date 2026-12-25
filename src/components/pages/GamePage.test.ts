@@ -14,7 +14,7 @@ describe('GamePage', () => {
     const user = userEvent.setup()
     render(GamePage)
 
-    expect(screen.getByRole('heading', { name: 'Choose a starting number' })).toBeInTheDocument()
+    expect(screen.getByText('Choose a starting number')).toBeInTheDocument()
     const total = screen.getAllByRole('button', { name: /^Position/ }).length
 
     for (let step = 0; step < total; step++) {
@@ -22,7 +22,8 @@ describe('GamePage', () => {
       await user.click(screen.getByRole('button', { name: /suggested next move/ }))
     }
 
-    expect(screen.getByRole('heading', { name: 'Clock solved!' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: /solved$/ })).toBeInTheDocument()
+    expect(screen.queryByText('Choose a starting number')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Hint' })).toBeDisabled()
   })
 
@@ -33,11 +34,12 @@ describe('GamePage', () => {
     const all = screen.getAllByRole('button', { name: /^Position/ })
     await user.click(all[0]!)
 
-    expect(screen.getByText(`1 / ${all.length} cleared`)).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: /, 1 cleared,/ })).toBeInTheDocument()
+    expect(screen.queryByText('Choose a starting number')).not.toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /^Position/ }).length).toBeLessThanOrEqual(2)
 
     await user.click(screen.getByRole('button', { name: 'Undo' }))
-    expect(screen.getByText(`0 / ${all.length} cleared`)).toBeInTheDocument()
+    expect(screen.getByText('Choose a starting number')).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /^Position/ })).toHaveLength(all.length)
   })
 })

@@ -18,7 +18,6 @@ export function useClockGame(initialSize = 7, random: Random = Math.random) {
   /** Slots consumed so far, in selection order. */
   const path = ref<number[]>([])
   const hint = ref<number | null>(null)
-  const hintMessage = ref<string | null>(null)
 
   const values = computed(() => puzzle.value.values)
   const total = computed(() => values.value.length)
@@ -40,27 +39,22 @@ export function useClockGame(initialSize = 7, random: Random = Math.random) {
     return moves.value.length === 0 ? 'lost' : 'playing'
   })
 
-  function clearHint() {
-    hint.value = null
-    hintMessage.value = null
-  }
-
   function select(slot: number): boolean {
     if (!moves.value.includes(slot)) return false
     path.value = [...path.value, slot]
-    clearHint()
+    hint.value = null
     return true
   }
 
   function undo() {
     if (path.value.length === 0) return
     path.value = path.value.slice(0, -1)
-    clearHint()
+    hint.value = null
   }
 
   function reset() {
     path.value = []
-    clearHint()
+    hint.value = null
   }
 
   function newPuzzle(nextSize = size.value) {
@@ -72,14 +66,7 @@ export function useClockGame(initialSize = 7, random: Random = Math.random) {
   /** Highlights the next slot of a winning line from the current position. */
   function showHint() {
     if (status.value === 'won') return
-    const rest = findSolution(values.value, consumed.value, current.value)
-    if (rest && rest.length > 0) {
-      hint.value = rest[0]!
-      hintMessage.value = null
-    } else {
-      hint.value = null
-      hintMessage.value = 'No way to finish from here. Undo a few steps.'
-    }
+    hint.value = findSolution(values.value, consumed.value, current.value)?.[0] ?? null
   }
 
   return {
@@ -93,7 +80,6 @@ export function useClockGame(initialSize = 7, random: Random = Math.random) {
     handTargets,
     status,
     hint,
-    hintMessage,
     select,
     undo,
     reset,

@@ -6,7 +6,6 @@ defineProps<{
 }>()
 
 const model = defineModel<T>({ required: true })
-
 </script>
 
 <template>

@@ -75,6 +75,18 @@ const hands = computed(() => {
   }))
 })
 
+const STATUS_LABELS: Record<GameStatus, string> = {
+  ready: 'choose a starting number',
+  playing: 'follow the hands',
+  won: 'solved',
+  lost: 'dead end, undo or reset',
+}
+
+const boardLabel = computed(
+  () =>
+    `Clock face with ${count.value} numbers, ${props.consumed.filter(Boolean).length} cleared, ${STATUS_LABELS[props.status]}`,
+)
+
 const hubText = computed(() => {
   if (props.status === 'won') return '\u2713'
   if (props.status === 'lost') return '\u2715'
@@ -88,7 +100,7 @@ const hubText = computed(() => {
     :class="`clock-board--${status}`"
     viewBox="-100 -100 200 200"
     role="group"
-    :aria-label="`Clock face with ${count} numbers`"
+    :aria-label="boardLabel"
   >
     <defs>
       <radialGradient id="dial-gradient" cx="50%" cy="40%" r="60%">

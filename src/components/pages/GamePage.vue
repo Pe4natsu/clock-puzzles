@@ -11,19 +11,7 @@ import { MAX_SIZE, MIN_SIZE, range } from '@/utils/puzzle'
 const SIZES = range(MAX_SIZE - MIN_SIZE + 1).map((i) => MIN_SIZE + i)
 
 const game = useClockGame(7)
-const {
-  size,
-  values,
-  total,
-  path,
-  consumed,
-  current,
-  moves,
-  handTargets,
-  status,
-  hint,
-  hintMessage,
-} = game
+const { size, values, path, consumed, current, moves, handTargets, status, hint } = game
 
 function handleKeydown(event: KeyboardEvent) {
   if (event.ctrlKey || event.metaKey || event.altKey) return
@@ -73,8 +61,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
         :size="size"
         :status="status"
         :progress="path.length"
-        :total="total"
-        :hint-message="hintMessage"
         :sizes="SIZES"
         @update:size="game.newPuzzle"
         @new-puzzle="game.newPuzzle()"
