@@ -110,6 +110,19 @@ describe('DailyPage', () => {
     )
   })
 
+  it('celebrates when the last puzzle of the day is sealed', async () => {
+    const daily = { solved: [true, true, true, true, false], step: 4, path: [] }
+    localStorage.setItem('clock-puzzles:daily', JSON.stringify({ [DATE]: daily }))
+    await renderRoute(`/daily/${DATE}`)
+
+    await solve(dailyPuzzle(DATE, 4))
+
+    expect(screen.getByText('Rift sealed!')).toBeInTheDocument()
+    expect(
+      await screen.findByText('All Five Rifts are sealed!', {}, { timeout: 2000 }),
+    ).toBeInTheDocument()
+  })
+
   it('does not open future days', async () => {
     const router = await renderRoute('/daily/2999-01-01')
 

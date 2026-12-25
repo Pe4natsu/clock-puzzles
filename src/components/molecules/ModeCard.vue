@@ -13,7 +13,7 @@ defineProps<{ to: RouteLocationRaw; icon: GameIconName; isDone?: boolean }>()
     </span>
     <span class="mode-card__title"><slot name="title" /></span>
     <span class="mode-card__description"><slot /></span>
-    <span v-if="$slots.status" class="mode-card__status">
+    <span v-if="$slots.status" class="mode-card__status" :class="{ 'is-done': isDone }">
       <span v-if="isDone" class="mode-card__done" aria-hidden="true"
         ><GameIcon name="check"
       /></span>
@@ -77,6 +77,11 @@ defineProps<{ to: RouteLocationRaw; icon: GameIconName; isDone?: boolean }>()
   box-shadow: inset 0 0 0 3px rgba(10, 6, 32, 0.85);
 }
 
+/* Left-aligned so the check sits right against the text in every language. */
+.mode-card__status.is-done {
+  text-align: left;
+}
+
 .mode-card__done {
   display: grid;
   flex: none;
@@ -120,7 +125,6 @@ defineProps<{ to: RouteLocationRaw; icon: GameIconName; isDone?: boolean }>()
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  text-align: left;
   padding: 4px 14px;
   border-radius: 999px;
   background: rgba(143, 123, 232, 0.25);

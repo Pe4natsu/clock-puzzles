@@ -1,19 +1,24 @@
 <script setup lang="ts">
 import { computed, ref, watch, watchEffect } from 'vue'
+import { useRouter } from 'vue-router'
 
 import GameIcon from '@/components/atoms/GameIcon.vue'
 import StableText from '@/components/atoms/StableText.vue'
 import ProgressPips from '@/components/molecules/ProgressPips.vue'
 import PromptBanner from '@/components/molecules/PromptBanner.vue'
+import RiftFinale from '@/components/organisms/RiftFinale.vue'
 import GameScreen from '@/components/templates/GameScreen.vue'
 import { useClockGame } from '@/composables/useClockGame'
 import { useI18n } from '@/composables/useI18n'
 import type { GameAction } from '@/types/game'
+import { FINALE_DEFAULTS, type FinaleConfig } from '@/utils/finale'
 import { DAILY_SIZES, dailyPuzzle, formatDay } from '@/utils/modes'
 import { loadDaily, saveDaily } from '@/utils/progress'
 import { findSolution } from '@/utils/puzzle'
 
-const props = defineProps<{ date: string }>()
+const props = withDefaults(defineProps<{ date: string; finale?: FinaleConfig }>(), {
+  finale: () => FINALE_DEFAULTS,
+})
 
 const COUNT = DAILY_SIZES.length
 
@@ -36,9 +41,20 @@ const pips = computed(() =>
   })),
 )
 
+const router = useRouter()
+/** True while the ending plays, right after the last unsolved puzzle is sealed. */
+const isFinale = ref(false)
+
 watch(status, (value) => {
-  if (value === 'won') solved.value[step.value] = true
+  if (value !== 'won' || isComplete.value) return
+  solved.value[step.value] = true
+  isFinale.value = isComplete.value
 })
+
+function handleFinaleEnd() {
+  if (props.finale.isReturningHome) void router.push({ name: 'home', state: { fromFinale: true } })
+  else isFinale.value = false
+}
 
 watchEffect(() =>
   saveDaily(props.date, { solved: solved.value, step: step.value, path: path.value }),
@@ -72,7 +88,7 @@ const actions = computed<GameAction[]>(() => [
     icon: 'reset',
     pick: (m) => m.actions.reset,
     run: game.reset,
-    isDisabled: path.value.length === 0,
+    isDisabled: path.value.length === 0 || isFinale.value,
   },
   {
     key: 'n',
@@ -106,11 +122,14 @@ const actions = computed<GameAction[]>(() => [
         <StableText is-centered :pick="(m) => m.prompt.start" />
       </PromptBanner>
       <PromptBanner v-else-if="status === 'won'" is-victory>
-        <StableText is-centered :pick="(m) => (isComplete ? m.daily.complete : m.prompt.won)" />
+        <StableText is-centered :pick="(m) => m.prompt.won" />
       </PromptBanner>
       <PromptBanner v-else-if="status === 'lost'">
         <StableText is-centered :pick="(m) => m.daily.stuck" />
       </PromptBanner>
+    </template>
+    <template #overlay>
+      <RiftFinale v-if="isFinale" :config="finale" @end="handleFinaleEnd" />
     </template>
   </GameScreen>
 </template>

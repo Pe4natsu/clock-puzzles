@@ -20,7 +20,7 @@ The home page offers three modes. Each one has its own URL, and progress is save
 
 | Mode | URL | Rules |
 | --- | --- | --- |
-| Daily Challenge | `#/daily/YYYY-MM-DD` | Five puzzles, 5 to 9 crystals, built from the date: the same for everyone on a given day (local calendar day). No hint, no undo; Reset restarts the same puzzle as often as needed. |
+| Daily Challenge | `#/daily/YYYY-MM-DD` | Five puzzles, 5 to 9 crystals, built from the date: the same for everyone on a given day (local calendar day). No hint, no undo; Reset restarts the same puzzle as often as needed. Sealing the fifth puzzle plays the finale: a big banner, the screen shatters, then a fade to white back to the menu. |
 | Streak | `#/streak/<seed>` | One puzzle per size from 5 to 13 crystals, each with a countdown (10 s per crystal). No hint, no undo; Reset deals a new puzzle of the same size while the clock keeps running. The run ends when time is up. The timer pauses when the tab is hidden or the page is left. |
 | Casual | `#/casual/<size>/<seed>` | Any size, with hints, undo and reset. A puzzle URL can be shared to play the same clock. |
 
@@ -42,7 +42,7 @@ npm run build      # type-check and production build into dist/
 npm run preview    # serve the production build
 ```
 
-While `npm run dev` runs, `#/dev/daily-complete` replays the last move of a daily challenge (four puzzles sealed, one move left), with a Replay button, to tune the completion screen. This route is not in production builds.
+While `npm run dev` runs, `#/dev/daily-complete` replays the end of a daily challenge (four puzzles sealed, one move left) and its finale. A panel sets every timing and the shard count; Copy puts the settings on the clipboard, ready to paste over `FINALE_DEFAULTS` in `src/utils/finale.ts`. The dev pages live in `src/dev/` and are not in production builds.
 
 ## Project structure (atomic design)
 
@@ -53,6 +53,8 @@ src/
 ├── utils/threeBody.ts         # periodic three-body orbits behind the clock
 ├── utils/modes.ts             # mode rules and seeded puzzles (daily, streak, casual)
 ├── utils/progress.ts, storage.ts  # saved sessions, validated on load
+├── utils/shatter.ts, finale.ts  # daily finale: glass shards and timings
+├── dev/                       # dev-server-only pages (finale preview)
 ├── router/index.ts            # hash routes, one per mode
 ├── composables/useClockGame.ts   # reactive game state for one puzzle
 ├── composables/useCountdown.ts   # streak timer, paused while hidden
@@ -64,7 +66,7 @@ src/
     |                 RiftBackdrop, OrbitCanvas, ClockDefs, ClockNode, ClockGem, ClockHand, DialFace, StableText
     ├── molecules/    LocationTitle, SizeStepper, LanguageSwitch, ActionDock, KeyLegend, PromptBanner, RulesDialog,
     |                 ModeCard, ProgressPips, CountdownPill
-    ├── organisms/    HudTopBar, ClockBoard, HudBottomBar
+    ├── organisms/    HudTopBar, ClockBoard, HudBottomBar, RiftFinale
     ├── templates/    GameLayout, GameScreen (shared screen of every mode)
     └── pages/        HomePage, CasualPage, DailyPage, StreakPage
 ```

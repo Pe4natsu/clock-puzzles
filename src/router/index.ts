@@ -68,7 +68,7 @@ export function createAppRouter(history: RouterHistory = createWebHashHistory())
         ? [
             {
               path: '/dev/daily-complete',
-              component: () => import('@/components/pages/DevDailyCompletePage.vue'),
+              component: () => import('@/dev/DevDailyCompletePage.vue'),
             },
           ]
         : []),

@@ -82,6 +82,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
 
     <template #overlay>
       <RulesDialog v-model:open="isRulesOpen" />
+      <slot name="overlay" />
     </template>
   </GameLayout>
 </template>

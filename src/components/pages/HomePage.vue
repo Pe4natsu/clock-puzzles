@@ -18,6 +18,10 @@ const streak = loadStreak()
 const streakSize = streak?.status === 'playing' ? STREAK_SIZES[streak.level] : undefined
 const streakBest = loadStreakBest()
 const casual = loadCasual()
+
+// Arriving from the daily challenge ending: fade in from white, once.
+const isFromFinale = (window.history.state as { fromFinale?: unknown } | null)?.fromFinale === true
+if (isFromFinale) window.history.replaceState({ ...window.history.state, fromFinale: false }, '')
 </script>
 
 <template>
@@ -78,6 +82,8 @@ const casual = loadCasual()
       </nav>
     </main>
 
+    <div v-if="isFromFinale" class="home-page__whiteout" aria-hidden="true" />
+
     <footer class="home-page__credit">
       <StableText is-centered :pick="(m) => m.credit" />
     </footer>
@@ -120,6 +126,22 @@ const casual = loadCasual()
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.home-page__whiteout {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #fff;
+  pointer-events: none;
+  animation: whiteout 1.2s ease-out 0.15s forwards;
+}
+
+@keyframes whiteout {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 .home-page__credit {

@@ -45,7 +45,7 @@ export const en = {
     progress: 'Daily puzzles',
     pip: (index: number, size: number, isSolved: boolean) =>
       `Puzzle ${index}, ${size} crystals${isSolved ? ', sealed' : ''}`,
-    complete: 'All five rifts sealed!',
+    complete: 'All Five Rifts are sealed!',
     stuck: 'Dead end. Reset to try again',
   },
   streak: {

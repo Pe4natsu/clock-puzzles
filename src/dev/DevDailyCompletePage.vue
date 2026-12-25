@@ -1,18 +1,31 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import DailyPage from '@/components/pages/DailyPage.vue'
+import DevFinalePanel, { type DevFinaleConfig } from '@/dev/DevFinalePanel.vue'
+import { FINALE_DEFAULTS } from '@/utils/finale'
 import { DAILY_SIZES, dailyPuzzle } from '@/utils/modes'
 import { saveDaily } from '@/utils/progress'
 import { findSolution } from '@/utils/puzzle'
+import { loadJson, saveJson } from '@/utils/storage'
 
 /**
  * Dev-only preview (#/dev/daily-complete): four daily puzzles sealed, the fifth one move from done,
- * then that move is played automatically. Uses a fixed past date so real progress is untouched.
+ * then that move is played automatically and the finale runs with the panel's settings.
+ * Uses a fixed past date so real progress is untouched.
  */
 const DATE = '2000-01-01'
 const LAST = DAILY_SIZES.length - 1
-const DELAY_MS = 1200
+const STORAGE_KEY = 'dev-finale'
+const DEFAULTS: DevFinaleConfig = { ...FINALE_DEFAULTS, moveDelayMs: 1200 }
+
+function loadConfig(): DevFinaleConfig {
+  const saved = loadJson(STORAGE_KEY)
+  return typeof saved === 'object' && saved !== null ? { ...DEFAULTS, ...saved } : { ...DEFAULTS }
+}
+
+const config = ref(loadConfig())
+watch(config, (value) => saveJson(STORAGE_KEY, value))
 
 const run = ref(0)
 let timer: number | undefined
@@ -39,35 +52,23 @@ function playLastMove() {
     ?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
 }
 
-function replay() {
+function schedule() {
   window.clearTimeout(timer)
+  timer = window.setTimeout(playLastMove, config.value.moveDelayMs)
+}
+
+function replay() {
   stage()
   run.value++
-  timer = window.setTimeout(playLastMove, DELAY_MS)
+  schedule()
 }
 
 stage()
-onMounted(() => (timer = window.setTimeout(playLastMove, DELAY_MS)))
+onMounted(schedule)
 onBeforeUnmount(() => window.clearTimeout(timer))
 </script>
 
 <template>
-  <DailyPage :key="run" :date="DATE" />
-  <button type="button" class="dev-replay" @click="replay">Replay last move</button>
+  <DailyPage :key="run" :date="DATE" :finale="config" />
+  <DevFinalePanel v-model="config" @replay="replay" @reset="config = { ...DEFAULTS }" />
 </template>
-
-<style scoped>
-.dev-replay {
-  position: fixed;
-  top: 50%;
-  left: 12px;
-  z-index: 10;
-  padding: 8px 14px;
-  border: 1px dashed #7ff0a8;
-  border-radius: 8px;
-  background: rgba(10, 6, 32, 0.85);
-  color: #7ff0a8;
-  font: 700 0.85rem/1 var(--font-body);
-  cursor: pointer;
-}
-</style>
