@@ -66,9 +66,10 @@ const handLength = computed(() => RING - nodeRadius.value * 1.35 - 2)
 
 /** One hand points clockwise, the other counter-clockwise (they overlap when v = N/2). */
 const hands = computed(() => {
+  const pivot = props.current === null ? null : angleOf(props.current)
   // Solved: both hands rest at 12 o'clock.
   if (props.status === 'won') {
-    return ['cw', 'ccw'].map((key) => ({ key, isVisible: true, angle: 0, isBlocked: false }))
+    return ['cw', 'ccw'].map((key) => ({ key, isVisible: true, angle: 0, isBlocked: false, pivot }))
   }
   const [cw, ccw] = props.handTargets
   const isVisible = cw !== undefined
@@ -80,6 +81,7 @@ const hands = computed(() => {
     isVisible,
     angle: h.slot === undefined ? 0 : angleOf(h.slot),
     isBlocked: h.slot !== undefined && props.consumed[h.slot] === true,
+    pivot,
   }))
 })
 
@@ -107,6 +109,7 @@ const boardLabel = computed(() =>
       :is-visible="hand.isVisible"
       :is-blocked="hand.isBlocked"
       :is-counter-clockwise="hand.key === 'ccw'"
+      :pivot="hand.pivot"
     />
 
     <g class="clock-board__hub" aria-hidden="true">

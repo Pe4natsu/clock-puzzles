@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import { HAND_SCROLLS, HAND_SOLIDS } from '@/utils/handShape'
 
@@ -12,23 +12,58 @@ const props = defineProps<{
   isBlocked?: boolean
   /** Silver instead of gold, to tell the counter-clockwise hand apart. */
   isCounterClockwise?: boolean
+  /** Angle of the crystal just picked: on each pick the hand swings back to it, then out to `angle`. */
+  pivot?: number | null
 }>()
 
-// Accumulate rotation so the hand always turns the short way round
-// instead of spinning backwards when crossing 12 o'clock.
+const RETURN_MS = 350
+const TURN_MS = 600
+
+// Rotation accumulates (never wraps), so crossing 12 o'clock never spins the hand backwards.
 const displayAngle = ref(props.angle)
+const durationMs = ref(TURN_MS)
+let timer: number | undefined
+
+/** Signed turn the short way round. */
+function shortest(from: number, to: number) {
+  return ((((to - from) % 360) + 540) % 360) - 180
+}
+
+/** Signed turn in the hand's own direction: clockwise for gold, counter-clockwise for silver. */
+function directed(from: number, to: number) {
+  const clockwise = (((to - from) % 360) + 360) % 360
+  return props.isCounterClockwise && clockwise > 0 ? clockwise - 360 : clockwise
+}
+
+function turnTo(target: number, ms: number, turn: (from: number, to: number) => number) {
+  durationMs.value = ms
+  displayAngle.value += turn(displayAngle.value, target)
+}
+
 watch(
-  () => props.angle,
-  (next) => {
-    const delta = ((((next - displayAngle.value) % 360) + 540) % 360) - 180
-    displayAngle.value += delta
+  () => [props.angle, props.pivot, props.isVisible] as const,
+  ([next, pivot, isVisible], [, oldPivot, wasVisible]) => {
+    window.clearTimeout(timer)
+    if (pivot === null || pivot === undefined || pivot === oldPivot) {
+      turnTo(next, TURN_MS, shortest)
+      return
+    }
+    // First pick: appear on the crystal instead of sweeping in from 12 o'clock.
+    const returnMs = wasVisible || !isVisible ? RETURN_MS : 0
+    turnTo(pivot, returnMs, shortest)
+    timer = window.setTimeout(() => turnTo(next, TURN_MS, directed), returnMs || 32)
   },
 )
+
+onBeforeUnmount(() => window.clearTimeout(timer))
 
 // A dark outline pass under the gold pass keeps edges and cutouts crisp.
 const LAYERS = ['outline', 'metal'] as const
 
-const style = computed(() => ({ transform: `rotate(${displayAngle.value}deg)` }))
+const style = computed(() => ({
+  transform: `rotate(${displayAngle.value}deg)`,
+  transitionDuration: `${durationMs.value}ms, 300ms`,
+}))
 </script>
 
 <template>
