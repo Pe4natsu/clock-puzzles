@@ -38,15 +38,31 @@ src/
 ├── utils/shapes.ts, backdrop.ts, handShape.ts  # SVG geometry: sparkles, crystals, hands, backdrop
 ├── utils/threeBody.ts         # periodic three-body orbits behind the clock
 ├── composables/useClockGame.ts   # reactive game state
+├── composables/useI18n.ts       # current language, shared app-wide
+├── content/locales/             # one file of UI strings per language
 ├── styles/                   # design tokens + base styles
 └── components/
     ├── atoms/        BaseButton, IconButton, HudPill, KeyCap, GameIcon, SparkleStar, OrnateFrame,
-    |                 RiftBackdrop, OrbitCanvas, ClockDefs, ClockNode, ClockGem, ClockHand, DialFace
-    ├── molecules/    LocationTitle, SizeStepper, ActionDock, KeyLegend, PromptBanner, RulesDialog
+    |                 RiftBackdrop, OrbitCanvas, ClockDefs, ClockNode, ClockGem, ClockHand, DialFace, StableText
+    ├── molecules/    LocationTitle, SizeStepper, LanguageSwitch, ActionDock, KeyLegend, PromptBanner, RulesDialog
     ├── organisms/    HudTopBar, ClockBoard, HudBottomBar
     ├── templates/    GameLayout
     └── pages/        GamePage
 ```
+
+## Translations
+
+The interface ships in English and French. The first visit uses the browser language (falling
+back to English); the language switch in the top bar overrides it and the choice is remembered.
+Visible text goes through the `StableText` atom, which reserves room for the longest
+translation, so switching language never moves the layout.
+
+- **Edit a string:** change it in `src/content/locales/en.ts` or `fr.ts`. Strings that need
+  numbers or grammar (plurals, word order) are small functions, e.g. `board.face`.
+- **Add a language:** copy `en.ts` to `<code>.ts` (for example `de.ts`), translate every value,
+  then import it and add it to `LOCALES` in `src/content/locales/index.ts`. The new file is typed
+  as `Messages`, so `npm run typecheck` fails until no key is missing. The switch picks the new
+  language up automatically.
 
 ## Deployment
 

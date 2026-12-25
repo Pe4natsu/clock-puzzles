@@ -21,13 +21,17 @@ withDefaults(
     <span class="icon-button__medallion" aria-hidden="true">
       <slot />
     </span>
-    <span v-if="hasRibbon" class="icon-button__ribbon">{{ label }}</span>
+    <span v-if="hasRibbon" class="icon-button__ribbon">
+      <slot name="ribbon">{{ label }}</slot>
+    </span>
   </button>
 </template>
 
 <style scoped>
 .icon-button {
   position: relative;
+  /* Never narrower than the longest word of the label, so ribbons can't overlap. */
+  min-width: auto;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -69,7 +73,15 @@ withDefaults(
   font: 800 0.8rem/1.2 var(--font-body);
   color: #fff;
   text-shadow: 0 1px 1px rgba(20, 8, 60, 0.8);
-  white-space: nowrap;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (max-width: 480px) {
+  .icon-button__ribbon {
+    padding: 3px 11px 4px;
+    font-size: 0.7rem;
+  }
 }
 
 .icon-button:hover:not(:disabled) .icon-button__medallion {

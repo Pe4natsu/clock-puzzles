@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import StableText from '@/components/atoms/StableText.vue'
 import PromptBanner from '@/components/molecules/PromptBanner.vue'
 import RulesDialog from '@/components/molecules/RulesDialog.vue'
 import ClockBoard from '@/components/organisms/ClockBoard.vue'
@@ -58,8 +59,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
     </template>
 
     <template #caption>
-      <PromptBanner v-if="status === 'ready'">Choose a starting number</PromptBanner>
-      <PromptBanner v-else-if="status === 'won'" is-victory>Rift sealed!</PromptBanner>
+      <PromptBanner v-if="status === 'ready'">
+        <StableText is-centered :pick="(m) => m.prompt.start" />
+      </PromptBanner>
+      <PromptBanner v-else-if="status === 'won'" is-victory>
+        <StableText is-centered :pick="(m) => m.prompt.won" />
+      </PromptBanner>
     </template>
 
     <template #bottom>

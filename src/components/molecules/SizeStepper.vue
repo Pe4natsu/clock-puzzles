@@ -1,23 +1,26 @@
 <script setup lang="ts">
 import GameIcon from '@/components/atoms/GameIcon.vue'
 import HudPill from '@/components/atoms/HudPill.vue'
+import { useI18n } from '@/composables/useI18n'
 
 defineProps<{ min: number; max: number }>()
 
 const size = defineModel<number>({ required: true })
+
+const { t } = useI18n()
 </script>
 
 <template>
-  <HudPill class="size-stepper" role="group" aria-label="Clock size">
+  <HudPill class="size-stepper" role="group" :aria-label="t.size.group">
     <GameIcon name="crystal" class="size-stepper__icon" />
     <span class="size-stepper__value">
-      {{ size }}<span class="sr-only"> numbers on the clock</span>
+      {{ size }}<span class="sr-only"> {{ t.size.numbersOnClock }}</span>
     </span>
     <span class="size-stepper__divider" aria-hidden="true" />
     <button
       type="button"
       class="size-stepper__step"
-      aria-label="Fewer numbers"
+      :aria-label="t.size.fewer"
       :disabled="size <= min"
       @click="size = size - 1"
     >
@@ -26,7 +29,7 @@ const size = defineModel<number>({ required: true })
     <button
       type="button"
       class="size-stepper__step"
-      aria-label="More numbers"
+      :aria-label="t.size.more"
       :disabled="size >= max"
       @click="size = size + 1"
     >

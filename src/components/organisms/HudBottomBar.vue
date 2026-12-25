@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StableText from '@/components/atoms/StableText.vue'
 import ActionDock from '@/components/molecules/ActionDock.vue'
 import KeyLegend from '@/components/molecules/KeyLegend.vue'
 
@@ -20,10 +21,7 @@ const emit = defineEmits<{
   <div class="hud-bottom-bar">
     <div class="hud-bottom-bar__info">
       <KeyLegend class="hud-bottom-bar__keys" />
-      <p class="hud-bottom-bar__credit">
-        Fan-made remake of the Hands of Time puzzle from Final Fantasy XIII-2. Not affiliated with
-        Square Enix.
-      </p>
+      <p class="hud-bottom-bar__credit"><StableText :pick="(m) => m.credit" /></p>
     </div>
     <ActionDock
       :can-undo="canUndo"

@@ -6,9 +6,13 @@ import { cleanup, render, screen } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import GamePage from '@/components/pages/GamePage.vue'
+import { useI18n } from '@/composables/useI18n'
 
 describe('GamePage', () => {
-  afterEach(cleanup)
+  afterEach(() => {
+    cleanup()
+    useI18n().locale.value = 'en'
+  })
 
   it('solves a puzzle by following the hints', async () => {
     const user = userEvent.setup()
@@ -42,5 +46,18 @@ describe('GamePage', () => {
     await user.click(screen.getByRole('button', { name: 'Undo' }))
     expect(screen.getByText('Choose a starting number')).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /^Position/ })).toHaveLength(all.length)
+  })
+  it('switches the interface to French and remembers the choice', async () => {
+    const user = userEvent.setup()
+    render(GamePage)
+
+    await user.click(screen.getByRole('button', { name: 'Français' }))
+
+    expect(screen.getByRole('heading', { name: 'Les Aiguilles du temps' })).toBeInTheDocument()
+    expect(screen.getByText('Choisissez un nombre de départ')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Indice' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Français' })).toHaveAttribute('aria-pressed', 'true')
+    expect(document.documentElement.lang).toBe('fr')
+    expect(localStorage.getItem('clock-puzzles:locale')).toBe('fr')
   })
 })

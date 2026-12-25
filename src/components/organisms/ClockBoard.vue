@@ -6,6 +6,7 @@ import ClockHand from '@/components/atoms/ClockHand.vue'
 import ClockNode, { type ClockNodeState } from '@/components/atoms/ClockNode.vue'
 import DialFace from '@/components/atoms/DialFace.vue'
 import type { GameStatus } from '@/composables/useClockGame'
+import { useI18n } from '@/composables/useI18n'
 import { sparklePath } from '@/utils/shapes'
 
 const props = defineProps<{
@@ -19,6 +20,8 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{ select: [slot: number] }>()
+
+const { t } = useI18n()
 
 /** Radius of the ring the crystals sit on (viewBox is -100..100). */
 const RING = 64
@@ -36,13 +39,6 @@ function stateOf(slot: number): ClockNodeState {
   return props.moves.includes(slot) ? 'available' : 'blocked'
 }
 
-const STATE_LABELS: Record<ClockNodeState, string> = {
-  available: 'available',
-  blocked: 'not reachable now',
-  consumed: 'used',
-  current: 'current position',
-}
-
 const nodes = computed(() =>
   props.values.map((value, slot) => {
     const a = (angleOf(slot) * Math.PI) / 180
@@ -54,8 +50,8 @@ const nodes = computed(() =>
       x: RING * Math.sin(a),
       y: -RING * Math.cos(a),
       label: [
-        `Position ${slot + 1}, number ${value}, ${STATE_LABELS[state]}`,
-        slot === props.hint ? 'suggested next move' : '',
+        t.value.board.node(slot + 1, value, t.value.board.states[state]),
+        slot === props.hint ? t.value.board.suggested : '',
       ]
         .filter(Boolean)
         .join(', '),
@@ -84,16 +80,8 @@ const hands = computed(() => {
   }))
 })
 
-const STATUS_LABELS: Record<GameStatus, string> = {
-  ready: 'choose a starting number',
-  playing: 'follow the hands',
-  won: 'solved',
-  lost: 'dead end, undo or reset',
-}
-
-const boardLabel = computed(
-  () =>
-    `Clock face with ${count.value} numbers, ${cleared.value} cleared, ${STATUS_LABELS[props.status]}`,
+const boardLabel = computed(() =>
+  t.value.board.face(count.value, cleared.value, t.value.board.statuses[props.status]),
 )
 </script>
 

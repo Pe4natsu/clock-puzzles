@@ -4,6 +4,7 @@ import { useTemplateRef, watch } from 'vue'
 import BaseButton from '@/components/atoms/BaseButton.vue'
 import OrnateFrame from '@/components/atoms/OrnateFrame.vue'
 import SparkleStar from '@/components/atoms/SparkleStar.vue'
+import StableText from '@/components/atoms/StableText.vue'
 
 const open = defineModel<boolean>('open', { required: true })
 
@@ -26,24 +27,24 @@ function handleClose() {
     <OrnateFrame>
       <h2 id="rules-title" class="rules-dialog__title">
         <SparkleStar :size="16" />
-        How to play
+        <StableText :pick="(m) => m.rules.title" />
         <SparkleStar :size="16" />
       </h2>
       <ol class="rules-dialog__list">
-        <li>Select any crystal on the clock to start. It shatters once used.</li>
+        <li><StableText :pick="(m) => m.rules.pick" /></li>
         <li>
-          Its number tells the two hands how far to move: the
-          <em class="rules-dialog__cw">gold hand</em> turns that many settings clockwise, the
-          <em class="rules-dialog__ccw">silver hand</em> that many counter-clockwise.
+          <StableText v-slot="{ value: h }" :pick="(m) => m.rules.hands"
+            >{{ h.lead }}<em class="rules-dialog__cw">{{ h.gold }}</em
+            >{{ h.clockwise }}<em class="rules-dialog__ccw">{{ h.silver }}</em
+            >{{ h.counterClockwise }}</StableText
+          >
         </li>
-        <li>Your next pick must be one of the crystals the hands point at.</li>
-        <li>Empty settings still count when the hands move. The clock never shrinks.</li>
-        <li>
-          Clear every crystal to seal the rift. If both hands point at empty settings, you're stuck.
-        </li>
+        <li><StableText :pick="(m) => m.rules.next" /></li>
+        <li><StableText :pick="(m) => m.rules.empty" /></li>
+        <li><StableText :pick="(m) => m.rules.goal" /></li>
       </ol>
       <div class="rules-dialog__actions">
-        <BaseButton @click="open = false">Got it</BaseButton>
+        <BaseButton @click="open = false"><StableText :pick="(m) => m.rules.close" /></BaseButton>
       </div>
     </OrnateFrame>
   </dialog>
@@ -71,6 +72,7 @@ function handleClose() {
   justify-content: center;
   gap: 12px;
   margin: 0 0 var(--space-4);
+  text-align: center;
   font: 700 clamp(1.5rem, 4vw, 2rem) / 1.1 var(--font-display);
   color: var(--gold);
 }

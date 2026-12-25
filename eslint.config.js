@@ -29,6 +29,8 @@ export default defineConfigWithVueTs(
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
       'no-console': ['warn', { allow: ['warn', 'error'] }],
+      // StableText renders the current translation as real, readable text.
+      'vuejs-accessibility/heading-has-content': ['error', { accessibleChildren: ['StableText'] }],
     },
   },
   skipFormatting,

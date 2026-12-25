@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { sparklePath } from '@/utils/shapes'
 
-defineProps<{ title: string; subtitle?: string }>()
-
 const STAR = sparklePath(19)
 const STAR_MINOR = sparklePath(11)
 </script>
@@ -21,8 +19,8 @@ const STAR_MINOR = sparklePath(11)
       <circle r="3.4" class="location-title__hub" />
     </svg>
     <div>
-      <h1 class="location-title__title">{{ title }}</h1>
-      <p v-if="subtitle" class="location-title__subtitle">{{ subtitle }}</p>
+      <h1 class="location-title__title"><slot /></h1>
+      <p v-if="$slots.subtitle" class="location-title__subtitle"><slot name="subtitle" /></p>
     </div>
   </div>
 </template>
